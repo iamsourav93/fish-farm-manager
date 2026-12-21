@@ -1,0 +1,4005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fish Farm Manager</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f3f4f6;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            background: rgba(0,0,0,0.2);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.4em;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            font-size: 0.85em;
+            opacity: 0.8;
+        }
+
+        .sidebar-menu {
+            padding: 10px 0;
+        }
+
+        .sidebar-menu-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+            font-size: 15px;
+        }
+
+        .sidebar-menu-item:hover {
+            background: rgba(255,255,255,0.1);
+            border-left-color: #fbbf24;
+        }
+
+        .sidebar-menu-item.active {
+            background: rgba(255,255,255,0.15);
+            border-left-color: #fbbf24;
+            font-weight: 600;
+        }
+
+        .sidebar-menu-item .icon {
+            margin-right: 12px;
+            font-size: 1.2em;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            min-height: 100vh;
+            background: #f3f4f6;
+        }
+
+        .top-bar {
+            background: white;
+            padding: 20px 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .top-bar h2 {
+            color: #1f2937;
+            font-size: 1.8em;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0;
+            background: transparent;
+            border-radius: 0;
+            box-shadow: none;
+            overflow: visible;
+        }
+
+        .header {
+            display: none; /* Hide old header */
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .nav-tabs {
+            display: none; /* Hide old horizontal tabs */
+        }
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 18px 25px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 16px;
+            font-weight: 500;
+            color: #6b7280;
+            transition: all 0.3s;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-tab:hover {
+            background: #e5e7eb;
+            color: #1f2937;
+        }
+
+        .nav-tab.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+            background: white;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Chart containers */
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .chart-container h3 {
+            color: #1f2937;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #3b82f6;
+            padding-bottom: 10px;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                width: 200px;
+            }
+            
+            .main-content {
+                margin-left: 200px;
+            }
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto !important;
+        }
+
+        .form-section {
+            background: #f9fafb;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .form-section h3 {
+            color: #1f2937;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3b82f6;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .data-table th {
+            background: #3b82f6;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .data-table tr:hover {
+            background: #f9fafb;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h4 {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+        }
+
+        .empty-state img {
+            width: 150px;
+            opacity: 0.5;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 20px;
+        }
+
+        .export-section {
+            background: #fef3c7;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #fbbf24;
+        }
+
+        .export-section h4 {
+            color: #78350f;
+            margin-bottom: 15px;
+        }
+
+        @media print {
+            .nav-tabs, .btn, .search-box {
+                display: none;
+            }
+        }
+
+        .pond-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .pond-card h4 {
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+
+        .pond-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .pond-stat {
+            background: #f3f4f6;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .pond-stat label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 5px;
+        }
+
+        .pond-stat .value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 50px auto;
+            padding: 0;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.5em;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .close-modal {
+            color: white;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close-modal:hover {
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h1>🐟 Fish Farm Manager</h1>
+            <p>Complete Management System</p>
+        </div>
+        <div class="sidebar-menu">
+            <div class="sidebar-menu-item active" onclick="switchTab('dashboard')">
+                <span class="icon">📊</span>
+                <span>Dashboard</span>
+            </div>
+            <div class="sidebar-menu-item" onclick="switchTab('lease')">
+                <span class="icon">📋</span>
+                <span>Lease</span>
+            </div>
+            <div class="sidebar-menu-item" onclick="switchTab('inventory')">
+                <span class="icon">🐠</span>
+                <span>Fish Inventory</span>
+            </div>
+            <div class="sidebar-menu-item" onclick="switchTab('feeding')">
+                <span class="icon">🍽️</span>
+                <span>Feeding</span>
+            </div>
+            <div class="sidebar-menu-item" onclick="switchTab('water')">
+                <span class="icon">💧</span>
+                <span>Water Quality</span>
+            </div>
+            <div class="sidebar-menu-item" onclick="switchTab('ponds')">
+                <span class="icon">🏊</span>
+                <span>Ponds</span>
+            </div>
+            <div class="sidebar-menu-item" onclick="switchTab('health')">
+                <span class="icon">🏥</span>
+                <span>Health</span>
+            </div>
+            <div class="sidebar-menu-item" onclick="switchTab('mortality')">
+                <span class="icon">⚠️</span>
+                <span>Mortality</span>
+            </div>
+            <div class="sidebar-menu-item" onclick="switchTab('expenses')">
+                <span class="icon">💸</span>
+                <span>Current Expense</span>
+            </div>
+            <div class="sidebar-menu-item" onclick="switchTab('investment')">
+                <span class="icon">💎</span>
+                <span>Investment</span>
+            </div>
+            <div class="sidebar-menu-item" onclick="switchTab('accounts')">
+                <span class="icon">💵</span>
+                <span>Accounts</span>
+            </div>
+            <div class="sidebar-menu-item" onclick="switchTab('sales')">
+                <span class="icon">💰</span>
+                <span>Sales</span>
+            </div>
+            <div class="sidebar-menu-item" onclick="switchTab('equipment')">
+                <span class="icon">🔧</span>
+                <span>Equipment</span>
+            </div>
+            <div class="sidebar-menu-item" onclick="switchTab('reports')">
+                <span class="icon">📄</span>
+                <span>Reports</span>
+            </div>
+        </div>
+
+        <!-- Sidebar Footer: Export / Import -->
+        <div style="padding: 15px; border-top: 1px solid rgba(255,255,255,0.15); margin-top: 10px;">
+            <p style="color: rgba(255,255,255,0.7); font-size: 12px; margin-bottom: 10px; text-align: center;">💾 Backup & Restore Data</p>
+            <button onclick="exportAllData()" style="width: 100%; padding: 10px; margin-bottom: 8px; background: #10b981; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;">
+                ⬇️ Export Data
+            </button>
+            <label for="importFileInput" style="width: 100%; padding: 10px; margin-bottom: 0; background: #f59e0b; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; display: block; text-align: center; box-sizing: border-box;">
+                ⬆️ Import Data
+            </label>
+            <input type="file" id="importFileInput" accept=".json" style="display: none;" onchange="importAllData(event)">
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="top-bar">
+            <h2 id="pageTitle">Dashboard</h2>
+        </div>
+
+    <div class="container">
+        <div class="content">
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <!-- Statistics Cards -->
+                <div class="stats-grid" id="dashboardStats"></div>
+                
+                <!-- Charts Section -->
+                <div class="chart-grid">
+                    <div class="chart-container">
+                        <h3>🐟 Live vs Dead Fish</h3>
+                        <canvas id="liveDeadFishChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>📈 Monthly Sales vs Expenses</h3>
+                        <canvas id="salesExpensesChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-grid">
+                    <div class="chart-container">
+                        <h3>🐟 Fish Inventory Distribution</h3>
+                        <canvas id="inventoryChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>💰 Investment Distribution</h3>
+                        <canvas id="investmentChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-grid">
+                    <div class="chart-container">
+                        <h3>💸 Expense Breakdown by Category</h3>
+                        <canvas id="expenseCategoryChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>📊 Financial Overview (Last 6 Months)</h3>
+                        <canvas id="financialOverviewChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Recent Activity -->
+                <div class="form-section">
+                    <h3>Recent Activity</h3>
+                    <div id="recentActivity"></div>
+                </div>
+            </div>
+
+            <!-- Lease Tab -->
+            <div id="lease" class="tab-content">
+                <div class="form-section">
+                    <h3>Add Lease Information</h3>
+                    <form id="leaseForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Leasing Pond Name</label>
+                                <input type="text" id="lease_pond_name" placeholder="e.g., Pond A, North Pond" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Leasing Pond Area</label>
+                                <input type="text" id="lease_pond_area" placeholder="e.g., 5 Bigha, 2 Acres" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Lease Contract Period</label>
+                                <input type="text" id="lease_contract_period" placeholder="e.g., 1 Year, 6 Months" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Leasing Cost (BDT)</label>
+                                <input type="number" step="0.01" id="lease_cost" placeholder="Total lease amount" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Payment Status</label>
+                                <select id="lease_payment_status" required>
+                                    <option value="Paid">Paid</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Partial">Partial</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Start Date</label>
+                                <input type="date" id="lease_start_date" required>
+                            </div>
+                            <div class="form-group">
+                                <label>End Date</label>
+                                <input type="date" id="lease_end_date" required>
+                            </div>
+                        </div>
+
+                        <h4 style="margin: 20px 0 15px 0; color: #1f2937; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px;">Leasor Names (Property Owners)</h4>
+                        <div id="leasorNamesContainer"></div>
+                        <button type="button" onclick="addLeasorField()" class="btn btn-success" style="margin-bottom: 20px;">+ Add Leasor</button>
+
+                        <h4 style="margin: 20px 0 15px 0; color: #1f2937; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px;">Leasee Names (Tenants/Renters)</h4>
+                        <div id="leaseeNamesContainer"></div>
+                        <button type="button" onclick="addLeaseeField()" class="btn btn-success" style="margin-bottom: 20px;">+ Add Leasee</button>
+
+                        <div class="form-group">
+                            <label>Notes</label>
+                            <textarea id="lease_notes" placeholder="Additional terms, conditions, or remarks..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Lease Record</button>
+                    </form>
+                </div>
+
+                <div class="form-section">
+                    <h3>Lease Records</h3>
+                    <div style="margin-bottom: 15px;">
+                        <button onclick="downloadTableAsPDF('leaseTable', 'Lease_Records')" class="btn btn-success">📄 Download PDF</button>
+                        <button onclick="downloadTableAsExcel('leaseTable', 'Lease_Records')" class="btn btn-success">📊 Download Excel</button>
+                    </div>
+                    <input type="text" class="search-box" id="leaseSearch" placeholder="Search lease records..." onkeyup="filterTable('leaseTable', 'leaseSearch')">
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" id="leaseTable">
+                            <thead>
+                                <tr>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Pond Name</th>
+                                    <th>Pond Area</th>
+                                    <th>Contract Period</th>
+                                    <th>Leasing Cost</th>
+                                    <th>Payment Status</th>
+                                    <th>Leasors</th>
+                                    <th>Leasees</th>
+                                    <th>Notes</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaseBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fish Inventory Tab -->
+            <div id="inventory" class="tab-content">
+                <div class="form-section">
+                    <h3>Add New Fish Stock</h3>
+                    <form id="inventoryForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Date</label>
+                                <input type="date" id="inv_date" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Species</label>
+                                <input type="text" id="inv_species" placeholder="e.g., Tilapia, Catfish" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Quantity - Kg</label>
+                                <input type="number" step="0.01" id="inv_quantity_kg" placeholder="Weight in kg">
+                            </div>
+                            <div class="form-group">
+                                <label>Quantity - Pc</label>
+                                <input type="number" step="0.01" id="inv_quantity_pc" placeholder="Number of pieces">
+                            </div>
+                            <div class="form-group">
+                                <label>Purchase Price (Total) - BDT</label>
+                                <input type="number" step="0.01" id="inv_price" placeholder="Total cost in BDT">
+                            </div>
+                            <div class="form-group">
+                                <label>Vendor Name (Optional)</label>
+                                <input type="text" id="inv_vendor" placeholder="Supplier or vendor name">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Notes</label>
+                            <textarea id="inv_notes" placeholder="Additional information..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add to Inventory</button>
+                    </form>
+                </div>
+
+                <div class="form-section">
+                    <h3>Current Inventory</h3>
+                    <div style="margin-bottom: 15px;">
+                        <button onclick="downloadTableAsPDF('inventoryTable', 'Fish_Inventory')" class="btn btn-success">📄 Download PDF</button>
+                        <button onclick="downloadTableAsExcel('inventoryTable', 'Fish_Inventory')" class="btn btn-success">📊 Download Excel</button>
+                    </div>
+                    <input type="text" class="search-box" id="invSearch" placeholder="Search inventory..." onkeyup="filterTable('inventoryTable', 'invSearch')">
+                    <table class="data-table" id="inventoryTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Species</th>
+                                <th>Quantity (Kg)</th>
+                                <th>Quantity (Pc)</th>
+                                <th>Price</th>
+                                <th>Vendor</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Feeding Tab -->
+            <div id="feeding" class="tab-content">
+                <div class="form-section">
+                    <h3>Record Feeding</h3>
+                    <form id="feedingForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Date</label>
+                                <input type="date" id="feed_date" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Pond/Tank</label>
+                                <input type="text" id="feed_pond" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Feed Type</label>
+                                <input type="text" id="feed_type" placeholder="e.g., Pellets, Natural">
+                            </div>
+                            <div class="form-group">
+                                <label>Amount (kg)</label>
+                                <input type="number" step="0.1" id="feed_amount" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Cost (BDT)</label>
+                                <input type="number" step="0.01" id="feed_cost">
+                            </div>
+                            <div class="form-group">
+                                <label>Time of Day</label>
+                                <input type="time" id="feed_time">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Notes</label>
+                            <textarea id="feed_notes" placeholder="Fish appetite, behavior, etc."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Record Feeding</button>
+                    </form>
+                </div>
+
+                <div class="form-section">
+                    <h3>Feeding History</h3>
+                    <div style="margin-bottom: 15px;">
+                        <button onclick="downloadTableAsPDF('feedingTable', 'Feeding_History')" class="btn btn-success">📄 Download PDF</button>
+                        <button onclick="downloadTableAsExcel('feedingTable', 'Feeding_History')" class="btn btn-success">📊 Download Excel</button>
+                    </div>
+                    <input type="text" class="search-box" id="feedSearch" placeholder="Search feeding records..." onkeyup="filterTable('feedingTable', 'feedSearch')">
+                    <table class="data-table" id="feedingTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Pond</th>
+                                <th>Feed Type</th>
+                                <th>Amount (kg)</th>
+                                <th>Cost</th>
+                                <th>Time</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="feedingBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Water Quality Tab -->
+            <div id="water" class="tab-content">
+                <div class="form-section">
+                    <h3>Record Water Quality</h3>
+                    <form id="waterForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Date</label>
+                                <input type="date" id="water_date" required>
+                            </div>
+                            <div class="form-group">
+                                <label>pH Level</label>
+                                <input type="number" step="0.1" id="water_ph" placeholder="6.5 - 8.5">
+                            </div>
+                            <div class="form-group">
+                                <label>Temperature (°C)</label>
+                                <input type="number" step="0.1" id="water_temp">
+                            </div>
+                            <div class="form-group">
+                                <label>Dissolved Oxygen (mg/L)</label>
+                                <input type="number" step="0.1" id="water_oxygen">
+                            </div>
+                            <div class="form-group">
+                                <label>Ammonia (mg/L)</label>
+                                <input type="number" step="0.01" id="water_ammonia">
+                            </div>
+                            <div class="form-group">
+                                <label>TDS (Total Dissolved Solids)</label>
+                                <input type="number" step="0.1" id="water_tds" placeholder="mg/L">
+                            </div>
+                            <div class="form-group">
+                                <label>Transparency</label>
+                                <input type="number" step="0.1" id="water_transparency" placeholder="cm">
+                            </div>
+                            <div class="form-group">
+                                <label>Alkalinity</label>
+                                <input type="number" step="0.1" id="water_alkalinity" placeholder="mg/L">
+                            </div>
+                            <div class="form-group">
+                                <label>Electrical Conductivity (EC)</label>
+                                <input type="number" step="0.01" id="water_ec" placeholder="μS/cm">
+                            </div>
+                            <div class="form-group">
+                                <label>Salinity</label>
+                                <input type="number" step="0.01" id="water_salinity" placeholder="ppt">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Notes</label>
+                            <textarea id="water_notes" placeholder="Water clarity, smell, any treatments applied..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Record Water Quality</button>
+                    </form>
+                </div>
+
+                <div class="form-section">
+                    <h3>Water Quality Records</h3>
+                    <div style="margin-bottom: 15px;">
+                        <button onclick="downloadTableAsPDF('waterTable', 'Water_Quality_Records')" class="btn btn-success">📄 Download PDF</button>
+                        <button onclick="downloadTableAsExcel('waterTable', 'Water_Quality_Records')" class="btn btn-success">📊 Download Excel</button>
+                    </div>
+                    <input type="text" class="search-box" id="waterSearch" placeholder="Search water records..." onkeyup="filterTable('waterTable', 'waterSearch')">
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" id="waterTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>pH</th>
+                                    <th>Temp (°C)</th>
+                                    <th>DO (mg/L)</th>
+                                    <th>Ammonia</th>
+                                    <th>TDS</th>
+                                    <th>Transparency</th>
+                                    <th>Alkalinity</th>
+                                    <th>EC</th>
+                                    <th>Salinity</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="waterBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ponds Tab -->
+            <div id="ponds" class="tab-content">
+                <div class="form-section">
+                    <h3>Add/Update Pond</h3>
+                    <form id="pondForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Pond Name/ID</label>
+                                <input type="text" id="pond_name" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Size (m²)</label>
+                                <input type="number" step="0.1" id="pond_size">
+                            </div>
+                            <div class="form-group">
+                                <label>Depth (m)</label>
+                                <input type="number" step="0.1" id="pond_depth">
+                            </div>
+                            <div class="form-group">
+                                <label>Current Species</label>
+                                <input type="text" id="pond_species">
+                            </div>
+                            <div class="form-group">
+                                <label>Fish Count</label>
+                                <input type="number" id="pond_count">
+                            </div>
+                            <div class="form-group">
+                                <label>Status</label>
+                                <select id="pond_status">
+                                    <option value="Active">Active</option>
+                                    <option value="Maintenance">Maintenance</option>
+                                    <option value="Empty">Empty</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Notes</label>
+                            <textarea id="pond_notes" placeholder="Equipment, location, any issues..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Pond</button>
+                    </form>
+                </div>
+
+                <div class="form-section">
+                    <h3>Pond Overview</h3>
+                    <div style="margin-bottom: 15px;">
+                        <button onclick="downloadPondsData()" class="btn btn-success">📄 Download Ponds PDF</button>
+                        <button onclick="downloadPondsExcel()" class="btn btn-success">📊 Download Ponds Excel</button>
+                    </div>
+                    <div id="pondList"></div>
+                </div>
+            </div>
+
+            <!-- Health Tab -->
+            <div id="health" class="tab-content">
+                <div class="form-section">
+                    <h3>Record Health Check/Disease</h3>
+                    <form id="healthForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Date</label>
+                                <input type="date" id="health_date" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Pond/Tank</label>
+                                <input type="text" id="health_pond" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Type</label>
+                                <select id="health_type">
+                                    <option value="Routine Check">Routine Check</option>
+                                    <option value="Disease">Disease</option>
+                                    <option value="Mortality">Mortality</option>
+                                    <option value="Treatment">Treatment</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Affected Fish Count</label>
+                                <input type="number" id="health_count">
+                            </div>
+                            <div class="form-group">
+                                <label>Treatment/Action</label>
+                                <input type="text" id="health_treatment">
+                            </div>
+                            <div class="form-group">
+                                <label>Cost (BDT)</label>
+                                <input type="number" step="0.01" id="health_cost">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Symptoms/Notes</label>
+                            <textarea id="health_notes" placeholder="Describe symptoms, observations, actions taken..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Record Health Entry</button>
+                    </form>
+                </div>
+
+                <div class="form-section">
+                    <h3>Health Records</h3>
+                    <div style="margin-bottom: 15px;">
+                        <button onclick="downloadTableAsPDF('healthTable', 'Health_Records')" class="btn btn-success">📄 Download PDF</button>
+                        <button onclick="downloadTableAsExcel('healthTable', 'Health_Records')" class="btn btn-success">📊 Download Excel</button>
+                    </div>
+                    <input type="text" class="search-box" id="healthSearch" placeholder="Search health records..." onkeyup="filterTable('healthTable', 'healthSearch')">
+                    <table class="data-table" id="healthTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Pond</th>
+                                <th>Type</th>
+                                <th>Affected</th>
+                                <th>Treatment</th>
+                                <th>Cost</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="healthBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Mortality Tab -->
+            <div id="mortality" class="tab-content">
+                <div class="form-section">
+                    <h3>Fish Mortality Summary</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                            <h4 style="color: white;">Total Dead Fish (Count)</h4>
+                            <div class="value" style="color: white;" id="total_dead_count">0</div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                            <h4 style="color: white;">Total Dead Fish (Weight)</h4>
+                            <div class="value" style="color: white;" id="total_dead_weight">0 kg</div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+                            <h4 style="color: white;">Mortality Rate</h4>
+                            <div class="value" style="color: white;" id="mortality_rate">0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Record Fish Mortality</h3>
+                    <form id="mortalityForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Date of Entry</label>
+                                <input type="date" id="mortality_date" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Number of Dead Fish</label>
+                                <input type="number" step="1" id="mortality_count" placeholder="e.g., 10" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Total Weight of Dead Fish (kg)</label>
+                                <input type="number" step="0.01" id="mortality_weight" placeholder="e.g., 5.5" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Species (Optional)</label>
+                                <input type="text" id="mortality_species" placeholder="e.g., Tilapia, Catfish">
+                            </div>
+                            <div class="form-group">
+                                <label>Cost - BDT (Optional)</label>
+                                <input type="number" step="0.01" id="mortality_cost" placeholder="Treatment, disposal, or loss value">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Cause/Notes</label>
+                            <textarea id="mortality_notes" placeholder="Cause of death, observations, actions taken..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Record Mortality</button>
+                    </form>
+                </div>
+
+                <div class="form-section">
+                    <h3>Mortality Records</h3>
+                    <div style="margin-bottom: 15px;">
+                        <button onclick="downloadTableAsPDF('mortalityTable', 'Fish_Mortality_Records')" class="btn btn-success">📄 Download PDF</button>
+                        <button onclick="downloadTableAsExcel('mortalityTable', 'Fish_Mortality_Records')" class="btn btn-success">📊 Download Excel</button>
+                    </div>
+                    <input type="text" class="search-box" id="mortalitySearch" placeholder="Search mortality records..." onkeyup="filterTable('mortalityTable', 'mortalitySearch')">
+                    <table class="data-table" id="mortalityTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Dead Fish Count</th>
+                                <th>Weight (kg)</th>
+                                <th>Species</th>
+                                <th>Cost (BDT)</th>
+                                <th>Cause/Notes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mortalityBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Current Expense Tab -->
+            <div id="expenses" class="tab-content">
+                <div class="form-section">
+                    <h3>Add Current Expenses</h3>
+                    <form id="expenseForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Date</label>
+                                <input type="date" id="expense_date" required>
+                            </div>
+                        </div>
+                        
+                        <h4 style="margin: 20px 0 15px 0; color: #1f2937; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px;">Current Expense Items</h4>
+                        <div id="expenseItemsContainer"></div>
+                        
+                        <button type="button" onclick="addExpenseItem()" class="btn btn-success" style="margin-bottom: 20px;">+ Add Expense Item</button>
+                        
+                        <div class="form-group">
+                            <label>Notes</label>
+                            <textarea id="expense_notes" placeholder="Additional details..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save All Expenses</button>
+                    </form>
+                </div>
+
+                <div class="form-section">
+                    <h3>Monthly Current Expense View</h3>
+                    <div style="margin-bottom: 15px;">
+                        <button onclick="downloadTableAsPDF('expenseTable', 'Monthly_Expenses')" class="btn btn-success">📄 Download PDF</button>
+                        <button onclick="downloadTableAsExcel('expenseTable', 'Monthly_Expenses')" class="btn btn-success">📊 Download Excel</button>
+                    </div>
+                    <div class="form-grid" style="margin-bottom: 20px;">
+                        <div class="form-group">
+                            <label>Select Month to View</label>
+                            <input type="month" id="expense_view_month" onchange="updateExpenseView()">
+                        </div>
+                        <div class="form-group">
+                            <label>Total for Selected Month</label>
+                            <input type="text" id="expense_month_total" readonly style="background: #f3f4f6; font-weight: bold; font-size: 18px;">
+                        </div>
+                    </div>
+                    <table class="data-table" id="expenseTable">
+                        <thead>
+                            <tr>
+                                <th>Sl No</th>
+                                <th>Description</th>
+                                <th>Today Expenditure</th>
+                                <th>Cumulative Expenditure</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expenseBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="form-section">
+                    <h3>All Current Expenses</h3>
+                    <div style="margin-bottom: 15px;">
+                        <button onclick="downloadTableAsPDF('expenseAllTable', 'Current_Expenses')" class="btn btn-success">📄 Download PDF</button>
+                        <button onclick="downloadTableAsExcel('expenseAllTable', 'Current_Expenses')" class="btn btn-success">📊 Download Excel</button>
+                    </div>
+                    <input type="text" class="search-box" id="expenseSearch" placeholder="Search expenses..." onkeyup="filterTable('expenseAllTable', 'expenseSearch')">
+                    <table class="data-table" id="expenseAllTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Sub-Category</th>
+                                <th>Amount (BDT)</th>
+                                <th>Notes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expenseAllBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Investment Tab -->
+            <div id="investment" class="tab-content">
+                <div class="form-section">
+                    <h3>Add Investment Entry</h3>
+                    <form id="investmentForm" onsubmit="handleInvestmentSubmit(event)">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 800px;">
+                            <div class="form-group">
+                                <label>Date</label>
+                                <input type="date" id="invest_date" required>
+                            </div>
+                        </div>
+
+                        <h4 style="margin: 20px 0 15px 0; color: #1f2937; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px;">Add New Investor</h4>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 800px;">
+                            <div class="form-group">
+                                <label>Investor Name</label>
+                                <input type="text" id="new_investor_name" placeholder="Enter investor name">
+                            </div>
+                            <div class="form-group">
+                                <label>&nbsp;</label>
+                                <button type="button" onclick="window.addInvestor()" class="btn btn-success">+ Add Investor</button>
+                            </div>
+                        </div>
+
+                        <h4 style="margin: 20px 0 15px 0; color: #1f2937; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px;">Investors & Amounts</h4>
+                        <div id="investmentAmountsGrid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 800px;"></div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 800px; margin-top: 20px;">
+                            <div class="form-group">
+                                <label>Remarks</label>
+                                <input type="text" id="invest_remarks" placeholder="Additional notes...">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="margin-top: 20px;">Add Investment Entry</button>
+                    </form>
+                </div>
+
+                <div class="form-section">
+                    <h3>Investment Statement</h3>
+                    <div style="margin-bottom: 15px;">
+                        <button onclick="downloadTableAsPDF('investmentTable', 'Investment_Statement')" class="btn btn-success">📄 Download PDF</button>
+                        <button onclick="downloadTableAsExcel('investmentTable', 'Investment_Statement')" class="btn btn-success">📊 Download Excel</button>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" id="investmentTable">
+                            <thead id="investmentTableHeader">
+                                <tr>
+                                    <th>Sl No</th>
+                                    <th>Date</th>
+                                    <th>Total Amount</th>
+                                    <th>Cumulative</th>
+                                    <th>Remarks</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="investmentBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Investment Summary</h3>
+                    <div class="stats-grid" id="investmentSummaryGrid">
+                        <div class="stat-card">
+                            <h4>Total Investment</h4>
+                            <div class="value" id="invest_total">৳0.00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accounts Tab -->
+            <div id="accounts" class="tab-content">
+                <div class="form-section">
+                    <h3>Cash in Hand Summary</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                            <h4 style="color: white;">Current Cash in Hand</h4>
+                            <div class="value" style="color: white;" id="current_cash_balance">৳0.00</div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">
+                            <h4 style="color: white;">Total Cash In</h4>
+                            <div class="value" style="color: white;" id="total_cash_in">৳0.00</div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                            <h4 style="color: white;">Total Cash Out</h4>
+                            <div class="value" style="color: white;" id="total_cash_out">৳0.00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Cash Flow Breakdown</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div>
+                            <h4 style="color: #10b981; margin-bottom: 15px;">💰 Cash In Sources</h4>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Source</th>
+                                        <th>Amount (BDT)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cashInBreakdown"></tbody>
+                            </table>
+                        </div>
+                        <div>
+                            <h4 style="color: #ef4444; margin-bottom: 15px;">💸 Cash Out Sources</h4>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Source</th>
+                                        <th>Amount (BDT)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cashOutBreakdown"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Add Manual Cash Transaction</h3>
+                    <p style="color: #6b7280; margin-bottom: 15px;">Use this form to record cash transactions not tracked in other modules (e.g., loans, advances, personal expenses)</p>
+                    <form id="cashForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Date</label>
+                                <input type="date" id="cash_date" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Transaction Type</label>
+                                <select id="cash_type" required>
+                                    <option value="Cash In">Cash In (Received)</option>
+                                    <option value="Cash Out">Cash Out (Paid)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Amount (BDT)</label>
+                                <input type="number" step="0.01" id="cash_amount" placeholder="Enter amount" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Category</label>
+                                <input type="text" id="cash_category" placeholder="e.g., Sales, Purchase, Salary, Loan" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Payment Method</label>
+                                <select id="cash_payment_method">
+                                    <option value="Cash">Cash</option>
+                                    <option value="Bank Transfer">Bank Transfer</option>
+                                    <option value="Mobile Banking">Mobile Banking</option>
+                                    <option value="Check">Check</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Received From / Paid To</label>
+                                <input type="text" id="cash_party" placeholder="Person or entity name">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="cash_description" placeholder="Transaction details..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Transaction</button>
+                    </form>
+                </div>
+
+                <div class="form-section">
+                    <h3>Cash Transaction History</h3>
+                    <div style="margin-bottom: 15px;">
+                        <button onclick="downloadTableAsPDF('cashTable', 'Cash_Transactions')" class="btn btn-success">📄 Download PDF</button>
+                        <button onclick="downloadTableAsExcel('cashTable', 'Cash_Transactions')" class="btn btn-success">📊 Download Excel</button>
+                    </div>
+                    <input type="text" class="search-box" id="cashSearch" placeholder="Search transactions..." onkeyup="filterTable('cashTable', 'cashSearch')">
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" id="cashTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Balance</th>
+                                    <th>Party</th>
+                                    <th>Payment Method</th>
+                                    <th>Description</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cashBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sales Tab -->
+            <div id="sales" class="tab-content">
+                <div class="form-section">
+                    <h3>Record Sale</h3>
+                    <form id="salesForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Date</label>
+                                <input type="date" id="sale_date" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Customer Name</label>
+                                <input type="text" id="sale_customer" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Customer Contact</label>
+                                <input type="text" id="sale_contact">
+                            </div>
+                            <div class="form-group">
+                                <label>Species</label>
+                                <input type="text" id="sale_species" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Quantity (kg or count)</label>
+                                <input type="number" step="0.1" id="sale_quantity" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Unit</label>
+                                <select id="sale_unit">
+                                    <option value="kg">Kilograms</option>
+                                    <option value="count">Count (pieces)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Price per Unit (BDT)</label>
+                                <input type="number" step="0.01" id="sale_price" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Total Amount (BDT)</label>
+                                <input type="number" step="0.01" id="sale_total" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Payment Status</label>
+                                <select id="sale_payment">
+                                    <option value="Paid">Paid</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Partial">Partial</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Notes</label>
+                            <textarea id="sale_notes" placeholder="Delivery details, special requests..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Record Sale</button>
+                    </form>
+                </div>
+
+                <div class="form-section">
+                    <h3>Sales Records</h3>
+                    <div style="margin-bottom: 15px;">
+                        <button onclick="downloadTableAsPDF('salesTable', 'Sales_Records')" class="btn btn-success">📄 Download PDF</button>
+                        <button onclick="downloadTableAsExcel('salesTable', 'Sales_Records')" class="btn btn-success">📊 Download Excel</button>
+                    </div>
+                    <input type="text" class="search-box" id="salesSearch" placeholder="Search sales..." onkeyup="filterTable('salesTable', 'salesSearch')">
+                    <table class="data-table" id="salesTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Customer</th>
+                                <th>Contact</th>
+                                <th>Species</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                                <th>Payment</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Equipment Tab -->
+            <div id="equipment" class="tab-content">
+                <div class="form-section">
+                    <h3>Add Equipment/Maintenance</h3>
+                    <form id="equipmentForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Date</label>
+                                <input type="date" id="equip_date" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Equipment Name</label>
+                                <input type="text" id="equip_name" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Type</label>
+                                <select id="equip_type">
+                                    <option value="Aerator">Aerator</option>
+                                    <option value="Pump">Pump</option>
+                                    <option value="Filter">Filter</option>
+                                    <option value="Feeder">Feeder</option>
+                                    <option value="Net">Net</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Action</label>
+                                <select id="equip_action">
+                                    <option value="Purchase">Purchase</option>
+                                    <option value="Maintenance">Maintenance</option>
+                                    <option value="Repair">Repair</option>
+                                    <option value="Replacement">Replacement</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Cost (BDT)</label>
+                                <input type="number" step="0.01" id="equip_cost">
+                            </div>
+                            <div class="form-group">
+                                <label>Location/Pond</label>
+                                <input type="text" id="equip_location">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Notes</label>
+                            <textarea id="equip_notes" placeholder="Details, warranty, supplier info..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Equipment Record</button>
+                    </form>
+                </div>
+
+                <div class="form-section">
+                    <h3>Equipment Records</h3>
+                    <div style="margin-bottom: 15px;">
+                        <button onclick="downloadTableAsPDF('equipmentTable', 'Equipment_Records')" class="btn btn-success">📄 Download PDF</button>
+                        <button onclick="downloadTableAsExcel('equipmentTable', 'Equipment_Records')" class="btn btn-success">📊 Download Excel</button>
+                    </div>
+                    <input type="text" class="search-box" id="equipSearch" placeholder="Search equipment..." onkeyup="filterTable('equipmentTable', 'equipSearch')">
+                    <table class="data-table" id="equipmentTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Equipment</th>
+                                <th>Type</th>
+                                <th>Action</th>
+                                <th>Cost</th>
+                                <th>Location</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="equipmentBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div id="reports" class="tab-content">
+                <div class="export-section">
+                    <h4>📊 Export & Backup Your Data</h4>
+                    <p style="margin-bottom: 15px;">Download all your data or specific reports for your records.</p>
+                    <button onclick="exportAllData()" class="btn btn-success">Export All Data (JSON)</button>
+                    <button onclick="window.print()" class="btn btn-secondary">Print Current View</button>
+                </div>
+
+                <div class="form-section">
+                    <h3>Financial Summary</h3>
+                    <div id="financialSummary"></div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Inventory Summary</h3>
+                    <div id="inventorySummary"></div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Import Data</h3>
+                    <p>Restore previously exported data:</p>
+                    <input type="file" id="importFile" accept=".json">
+                    <button onclick="importData()" class="btn btn-primary" style="margin-top: 10px;">Import Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close-modal" onclick="closeEditModal()">&times;</span>
+                <h2 id="modalTitle">Edit Item</h2>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <div id="editFormFields"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="closeEditModal()" class="btn btn-secondary">Cancel</button>
+                <button type="button" onclick="saveEdit()" class="btn btn-primary">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize data storage
+        let data = {
+            lease: [],
+            inventory: [],
+            feeding: [],
+            water: [],
+            ponds: [],
+            health: [],
+            mortality: [],
+            expenseCategories: [],
+            expenses: [],
+            investors: [],
+            investments: [],
+            cashTransactions: [],
+            sales: [],
+            equipment: []
+        };
+
+        // Track expense items being added
+        let expenseItems = [];
+
+        // Load data from localStorage
+        function loadData() {
+            const saved = localStorage.getItem('fishFarmData');
+            if (saved) {
+                data = JSON.parse(saved);
+                // Ensure all arrays exist (for backward compatibility)
+                if (!data.lease) data.lease = [];
+                if (!data.mortality) data.mortality = [];
+                if (!data.investors) data.investors = [];
+                if (!data.investments) data.investments = [];
+                if (!data.expenses) data.expenses = [];
+                if (!data.expenseCategories) data.expenseCategories = [];
+                if (!data.cashTransactions) data.cashTransactions = [];
+                updateAllViews();
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('fishFarmData', JSON.stringify(data));
+            updateAllViews();
+        }
+
+        // Switch tabs
+        function switchTab(tabName) {
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+            
+            // Update sidebar menu items
+            document.querySelectorAll('.sidebar-menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Clear all search fields and reset all tables
+            const searchFields = [
+                { input: 'invSearch',       table: 'inventoryTable' },
+                { input: 'feedSearch',      table: 'feedingTable' },
+                { input: 'waterSearch',     table: 'waterTable' },
+                { input: 'healthSearch',    table: 'healthTable' },
+                { input: 'mortalitySearch', table: 'mortalityTable' },
+                { input: 'expenseSearch',   table: 'expenseAllTable' },
+                { input: 'salesSearch',     table: 'salesTable' },
+                { input: 'equipSearch',     table: 'equipmentTable' },
+                { input: 'leaseSearch',     table: 'leaseTable' },
+                { input: 'cashSearch',      table: 'cashTable' }
+            ];
+
+            searchFields.forEach(({ input, table }) => {
+                const el = document.getElementById(input);
+                if (el) {
+                    el.value = '';
+                    filterTable(table, input);
+                }
+            });
+
+            // Update page title
+            const titles = {
+                'dashboard': 'Dashboard',
+                'lease': 'Lease Management',
+                'inventory': 'Fish Inventory',
+                'feeding': 'Feeding Records',
+                'water': 'Water Quality',
+                'ponds': 'Pond Management',
+                'health': 'Health & Disease',
+                'mortality': 'Fish Mortality Tracking',
+                'expenses': 'Current Expenses',
+                'investment': 'Investment Tracking',
+                'accounts': 'Cash in Hand & Accounts',
+                'sales': 'Sales & Customers',
+                'equipment': 'Equipment & Maintenance',
+                'reports': 'Reports & Analytics'
+            };
+            document.getElementById('pageTitle').textContent = titles[tabName] || 'Dashboard';
+            
+            // Update charts if switching to dashboard
+            if (tabName === 'dashboard') {
+                setTimeout(updateDashboardCharts, 100);
+            }
+        }
+
+        // Set today's date as default
+        function setDefaultDates() {
+            const today = new Date().toISOString().split('T')[0];
+            document.querySelectorAll('input[type="date"]').forEach(input => {
+                if (!input.value) input.value = today;
+            });
+        }
+
+        // Form submissions
+        // Form submission handlers
+        let leasorFieldCounter = 0;
+        let leaseeFieldCounter = 0;
+
+        window.addLeasorField = function() {
+            const fieldId = leasorFieldCounter++;
+            const container = document.getElementById('leasorNamesContainer');
+            
+            const fieldDiv = document.createElement('div');
+            fieldDiv.id = `leasor_field_${fieldId}`;
+            fieldDiv.style.cssText = 'display: flex; gap: 10px; margin-bottom: 10px; align-items: center;';
+            fieldDiv.innerHTML = `
+                <input type="text" id="leasor_name_${fieldId}" placeholder="Leasor name" style="flex: 1;" required>
+                <button type="button" onclick="removeLeasorField(${fieldId})" class="btn btn-danger btn-small">Remove</button>
+            `;
+            container.appendChild(fieldDiv);
+        }
+
+        window.removeLeasorField = function(fieldId) {
+            const field = document.getElementById(`leasor_field_${fieldId}`);
+            if (field) field.remove();
+        }
+
+        window.addLeaseeField = function() {
+            const fieldId = leaseeFieldCounter++;
+            const container = document.getElementById('leaseeNamesContainer');
+            
+            const fieldDiv = document.createElement('div');
+            fieldDiv.id = `leasee_field_${fieldId}`;
+            fieldDiv.style.cssText = 'display: flex; gap: 10px; margin-bottom: 10px; align-items: center;';
+            fieldDiv.innerHTML = `
+                <input type="text" id="leasee_name_${fieldId}" placeholder="Leasee name" style="flex: 1;" required>
+                <button type="button" onclick="removeLeaseeField(${fieldId})" class="btn btn-danger btn-small">Remove</button>
+            `;
+            container.appendChild(fieldDiv);
+        }
+
+        window.removeLeaseeField = function(fieldId) {
+            const field = document.getElementById(`leasee_field_${fieldId}`);
+            if (field) field.remove();
+        }
+
+        document.getElementById('leaseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Collect all leasor names
+            const leasorNames = [];
+            const leasorFields = document.querySelectorAll('[id^="leasor_name_"]');
+            leasorFields.forEach(field => {
+                const name = field.value.trim();
+                if (name) leasorNames.push(name);
+            });
+            
+            // Collect all leasee names
+            const leaseeNames = [];
+            const leaseeFields = document.querySelectorAll('[id^="leasee_name_"]');
+            leaseeFields.forEach(field => {
+                const name = field.value.trim();
+                if (name) leaseeNames.push(name);
+            });
+            
+            if (leasorNames.length === 0) {
+                showAlert('Please add at least one Leasor name', 'danger');
+                return;
+            }
+            
+            if (leaseeNames.length === 0) {
+                showAlert('Please add at least one Leasee name', 'danger');
+                return;
+            }
+            
+            data.lease.push({
+                id: Date.now(),
+                startDate: document.getElementById('lease_start_date').value,
+                endDate: document.getElementById('lease_end_date').value,
+                pondName: document.getElementById('lease_pond_name').value,
+                pondArea: document.getElementById('lease_pond_area').value,
+                contractPeriod: document.getElementById('lease_contract_period').value,
+                cost: parseFloat(document.getElementById('lease_cost').value),
+                paymentStatus: document.getElementById('lease_payment_status').value,
+                leasorNames: leasorNames,
+                leaseeNames: leaseeNames,
+                notes: document.getElementById('lease_notes').value
+            });
+            
+            saveData();
+            this.reset();
+            setDefaultDates();
+            
+            // Clear dynamic fields
+            document.getElementById('leasorNamesContainer').innerHTML = '';
+            document.getElementById('leaseeNamesContainer').innerHTML = '';
+            leasorFieldCounter = 0;
+            leaseeFieldCounter = 0;
+            
+            showAlert('Lease record added successfully!', 'success');
+        });
+
+        document.getElementById('inventoryForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            data.inventory.push({
+                id: Date.now(),
+                date: document.getElementById('inv_date').value,
+                species: document.getElementById('inv_species').value,
+                quantityKg: parseFloat(document.getElementById('inv_quantity_kg').value) || 0,
+                quantityPc: parseFloat(document.getElementById('inv_quantity_pc').value) || 0,
+                price: parseFloat(document.getElementById('inv_price').value) || 0,
+                vendor: document.getElementById('inv_vendor').value,
+                notes: document.getElementById('inv_notes').value
+            });
+            saveData();
+            this.reset();
+            setDefaultDates();
+            showAlert('Fish inventory added successfully!', 'success');
+        });
+
+        document.getElementById('feedingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            data.feeding.push({
+                id: Date.now(),
+                date: document.getElementById('feed_date').value,
+                pond: document.getElementById('feed_pond').value,
+                type: document.getElementById('feed_type').value,
+                amount: parseFloat(document.getElementById('feed_amount').value),
+                cost: parseFloat(document.getElementById('feed_cost').value),
+                time: document.getElementById('feed_time').value,
+                notes: document.getElementById('feed_notes').value
+            });
+            saveData();
+            this.reset();
+            setDefaultDates();
+            showAlert('Feeding record added successfully!', 'success');
+        });
+
+        document.getElementById('waterForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            data.water.push({
+                id: Date.now(),
+                date: document.getElementById('water_date').value,
+                ph: parseFloat(document.getElementById('water_ph').value) || null,
+                temp: parseFloat(document.getElementById('water_temp').value) || null,
+                oxygen: parseFloat(document.getElementById('water_oxygen').value) || null,
+                ammonia: parseFloat(document.getElementById('water_ammonia').value) || null,
+                tds: parseFloat(document.getElementById('water_tds').value) || null,
+                transparency: parseFloat(document.getElementById('water_transparency').value) || null,
+                alkalinity: parseFloat(document.getElementById('water_alkalinity').value) || null,
+                ec: parseFloat(document.getElementById('water_ec').value) || null,
+                salinity: parseFloat(document.getElementById('water_salinity').value) || null,
+                notes: document.getElementById('water_notes').value
+            });
+            saveData();
+            this.reset();
+            setDefaultDates();
+            showAlert('Water quality record added successfully!', 'success');
+        });
+
+        document.getElementById('pondForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const pondName = document.getElementById('pond_name').value;
+            const existingIndex = data.ponds.findIndex(p => p.name === pondName);
+            
+            const pondData = {
+                name: pondName,
+                size: parseFloat(document.getElementById('pond_size').value),
+                depth: parseFloat(document.getElementById('pond_depth').value),
+                species: document.getElementById('pond_species').value,
+                count: parseInt(document.getElementById('pond_count').value),
+                status: document.getElementById('pond_status').value,
+                notes: document.getElementById('pond_notes').value
+            };
+
+            if (existingIndex >= 0) {
+                data.ponds[existingIndex] = pondData;
+            } else {
+                data.ponds.push(pondData);
+            }
+            
+            saveData();
+            this.reset();
+            showAlert('Pond information saved successfully!', 'success');
+        });
+
+        document.getElementById('healthForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            data.health.push({
+                id: Date.now(),
+                date: document.getElementById('health_date').value,
+                pond: document.getElementById('health_pond').value,
+                type: document.getElementById('health_type').value,
+                count: parseInt(document.getElementById('health_count').value),
+                treatment: document.getElementById('health_treatment').value,
+                cost: parseFloat(document.getElementById('health_cost').value),
+                notes: document.getElementById('health_notes').value
+            });
+            saveData();
+            this.reset();
+            setDefaultDates();
+            showAlert('Health record added successfully!', 'success');
+        });
+
+        document.getElementById('mortalityForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            data.mortality.push({
+                id: Date.now(),
+                date: document.getElementById('mortality_date').value,
+                count: parseInt(document.getElementById('mortality_count').value),
+                weight: parseFloat(document.getElementById('mortality_weight').value),
+                species: document.getElementById('mortality_species').value,
+                cost: parseFloat(document.getElementById('mortality_cost').value) || 0,
+                notes: document.getElementById('mortality_notes').value
+            });
+            saveData();
+            this.reset();
+            setDefaultDates();
+            showAlert('Mortality record added successfully!', 'success');
+        });
+
+        document.getElementById('cashForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            data.cashTransactions.push({
+                id: Date.now(),
+                date: document.getElementById('cash_date').value,
+                type: document.getElementById('cash_type').value,
+                category: document.getElementById('cash_category').value,
+                amount: parseFloat(document.getElementById('cash_amount').value),
+                party: document.getElementById('cash_party').value,
+                paymentMethod: document.getElementById('cash_payment_method').value,
+                description: document.getElementById('cash_description').value
+            });
+            saveData();
+            this.reset();
+            setDefaultDates();
+            showAlert('Cash transaction added successfully!', 'success');
+        });
+
+        document.getElementById('salesForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            data.sales.push({
+                id: Date.now(),
+                date: document.getElementById('sale_date').value,
+                customer: document.getElementById('sale_customer').value,
+                contact: document.getElementById('sale_contact').value,
+                species: document.getElementById('sale_species').value,
+                quantity: parseFloat(document.getElementById('sale_quantity').value),
+                unit: document.getElementById('sale_unit').value,
+                price: parseFloat(document.getElementById('sale_price').value),
+                total: parseFloat(document.getElementById('sale_total').value),
+                payment: document.getElementById('sale_payment').value,
+                notes: document.getElementById('sale_notes').value
+            });
+            saveData();
+            this.reset();
+            setDefaultDates();
+            showAlert('Sale recorded successfully!', 'success');
+        });
+
+        document.getElementById('equipmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            data.equipment.push({
+                id: Date.now(),
+                date: document.getElementById('equip_date').value,
+                name: document.getElementById('equip_name').value,
+                type: document.getElementById('equip_type').value,
+                action: document.getElementById('equip_action').value,
+                cost: parseFloat(document.getElementById('equip_cost').value),
+                location: document.getElementById('equip_location').value,
+                notes: document.getElementById('equip_notes').value
+            });
+            saveData();
+            this.reset();
+            setDefaultDates();
+            showAlert('Equipment record added successfully!', 'success');
+        });
+
+        document.getElementById('expenseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (expenseItems.length === 0) {
+                showAlert('Please add at least one expense item', 'danger');
+                return;
+            }
+            
+            const expenseDate = document.getElementById('expense_date').value;
+            const commonNotes = document.getElementById('expense_notes').value;
+            
+            // Save all expense items
+            expenseItems.forEach(item => {
+                data.expenses.push({
+                    id: Date.now() + Math.random(), // Ensure unique IDs
+                    date: expenseDate,
+                    month: expenseDate.substring(0, 7),
+                    category: item.category,
+                    subCategory: item.subCategory || '',
+                    amount: item.amount,
+                    notes: commonNotes
+                });
+            });
+            
+            saveData();
+            
+            // Reset form
+            this.reset();
+            setDefaultDates();
+            expenseItems = [];
+            document.getElementById('expenseItemsContainer').innerHTML = '';
+            document.getElementById('expense_notes').value = '';
+            
+            showAlert(`${expenseItems.length} expense(s) added successfully!`, 'success');
+            updateExpenseView();
+        });
+
+        // Expense item management
+        let expenseItemCounter = 0;
+
+        window.addExpenseItem = function() {
+            const itemId = expenseItemCounter++;
+            const container = document.getElementById('expenseItemsContainer');
+            
+            const itemDiv = document.createElement('div');
+            itemDiv.id = `expense_item_${itemId}`;
+            itemDiv.style.cssText = 'background: #f9fafb; padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 2px solid #e5e7eb;';
+            
+            itemDiv.innerHTML = `
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Category</label>
+                        <input type="text" id="item_category_${itemId}" placeholder="e.g., Lease, Feed, Labour" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Sub-Category</label>
+                        <input type="text" id="item_subcategory_${itemId}" placeholder="Optional sub-category">
+                    </div>
+                    <div class="form-group">
+                        <label>Amount (BDT)</label>
+                        <input type="number" step="0.01" id="item_amount_${itemId}" placeholder="0" required>
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: flex-end;">
+                        <button type="button" onclick="removeExpenseItem(${itemId})" class="btn btn-danger">Remove</button>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(itemDiv);
+        }
+
+        window.removeExpenseItem = function(itemId) {
+            const itemDiv = document.getElementById(`expense_item_${itemId}`);
+            if (itemDiv) {
+                itemDiv.remove();
+            }
+        }
+
+        // Collect expense items before submission
+        document.getElementById('expenseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Collect all expense items from the form
+            const expenseItems = [];
+            const itemDivs = document.querySelectorAll('[id^="expense_item_"]');
+            
+            itemDivs.forEach(itemDiv => {
+                const itemId = itemDiv.id.replace('expense_item_', '');
+                const category = document.getElementById(`item_category_${itemId}`).value.trim();
+                const subCategory = document.getElementById(`item_subcategory_${itemId}`).value.trim();
+                const amount = parseFloat(document.getElementById(`item_amount_${itemId}`).value);
+                
+                if (category && amount) {
+                    expenseItems.push({
+                        category: category,
+                        subCategory: subCategory,
+                        amount: amount
+                    });
+                }
+            });
+            
+            if (expenseItems.length === 0) {
+                showAlert('Please add at least one expense item', 'danger');
+                return;
+            }
+            
+            const expenseDate = document.getElementById('expense_date').value;
+            const commonNotes = document.getElementById('expense_notes').value;
+            
+            // Save all expense items
+            expenseItems.forEach(item => {
+                data.expenses.push({
+                    id: Date.now() + Math.random(),
+                    date: expenseDate,
+                    month: expenseDate.substring(0, 7),
+                    category: item.category,
+                    subCategory: item.subCategory || '',
+                    amount: item.amount,
+                    notes: commonNotes
+                });
+            });
+            
+            saveData();
+            
+            // Reset form
+            this.reset();
+            setDefaultDates();
+            document.getElementById('expenseItemsContainer').innerHTML = '';
+            expenseItemCounter = 0;
+            
+            showAlert('Expenses added successfully!', 'success');
+            updateExpenseView();
+        });
+
+        // Investment functions - make globally accessible
+        window.addInvestor = function() {
+            console.log('addInvestor called');
+            const investorName = document.getElementById('new_investor_name').value.trim();
+            console.log('Investor name:', investorName);
+            
+            if (!investorName) {
+                showAlert('Please enter an investor name', 'danger');
+                return;
+            }
+            
+            // Check if investor already exists
+            if (data.investors.some(inv => inv.name.toLowerCase() === investorName.toLowerCase())) {
+                showAlert('Investor already exists', 'danger');
+                return;
+            }
+            
+            data.investors.push({
+                id: Date.now(),
+                name: investorName
+            });
+            
+            console.log('Investors:', data.investors);
+            saveData();
+            document.getElementById('new_investor_name').value = '';
+            showAlert('Investor added successfully!', 'success');
+            updateInvestorUI();
+        }
+
+        window.removeInvestor = function(investorId) {
+            if (confirm('Are you sure you want to remove this investor? This will also remove all their investment records.')) {
+                data.investors = data.investors.filter(inv => inv.id !== investorId);
+                // Remove investor data from all investment entries
+                data.investments.forEach(investment => {
+                    if (investment.amounts[investorId]) {
+                        delete investment.amounts[investorId];
+                    }
+                });
+                saveData();
+                showAlert('Investor removed successfully!', 'success');
+                updateInvestorUI();
+            }
+        }
+
+        window.handleInvestmentSubmit = function(e) {
+            e.preventDefault();
+            
+            if (data.investors.length === 0) {
+                showAlert('Please add at least one investor first', 'danger');
+                return;
+            }
+            
+            const investDate = document.getElementById('invest_date').value;
+            const amounts = {};
+            let totalAmount = 0;
+            
+            // Collect amounts from all investor inputs
+            data.investors.forEach(investor => {
+                const inputId = 'invest_amount_' + investor.id;
+                const amount = parseFloat(document.getElementById(inputId).value) || 0;
+                amounts[investor.id] = amount;
+                totalAmount += amount;
+            });
+            
+            if (totalAmount === 0) {
+                showAlert('Please enter at least one investment amount', 'danger');
+                return;
+            }
+            
+            data.investments.push({
+                id: Date.now(),
+                date: investDate,
+                amounts: amounts,
+                totalAmount: totalAmount,
+                remarks: document.getElementById('invest_remarks').value
+            });
+            
+            saveData();
+            
+            // Reset form
+            document.getElementById('investmentForm').reset();
+            setDefaultDates();
+            // Reset all amount inputs to 0
+            data.investors.forEach(investor => {
+                const inputId = 'invest_amount_' + investor.id;
+                document.getElementById(inputId).value = 0;
+            });
+            document.getElementById('invest_remarks').value = '';
+            
+            showAlert('Investment entry added successfully!', 'success');
+            updateInvestmentTable();
+        }
+
+        function updateInvestorUI() {
+            updateInvestmentForm();
+            updateInvestmentTableHeaders();
+            updateInvestmentTable();
+            updateInvestmentSummary();
+        }
+
+        function updateInvestmentForm() {
+            const grid = document.getElementById('investmentAmountsGrid');
+            if (data.investors.length === 0) {
+                grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #6b7280; font-style: italic;">Add investors above to start recording investments</p>';
+                return;
+            }
+            
+            let html = '';
+            data.investors.forEach(investor => {
+                html += `
+                    <div class="form-group">
+                        <label>${investor.name} Amount (BDT)
+                            <button type="button" onclick="window.removeInvestor(${investor.id})" class="btn btn-danger btn-small" style="float: right; padding: 2px 8px; font-size: 11px;">Remove</button>
+                        </label>
+                        <input type="number" step="0.01" id="invest_amount_${investor.id}" placeholder="0" value="0">
+                    </div>
+                `;
+            });
+            grid.innerHTML = html;
+        }
+
+        function updateInvestmentTableHeaders() {
+            const thead = document.getElementById('investmentTableHeader');
+            let html = '<tr><th>Sl No</th><th>Date</th>';
+            
+            data.investors.forEach(investor => {
+                html += `<th>${investor.name}</th><th>${investor.name} %</th><th>${investor.name} Total</th>`;
+            });
+            
+            html += '<th>Total Amount</th><th>Cumulative</th><th>Remarks</th><th>Actions</th></tr>';
+            thead.innerHTML = html;
+        }
+
+        function updateInvestmentSummary() {
+            const grid = document.getElementById('investmentSummaryGrid');
+            
+            // Calculate totals for each investor
+            const investorTotals = {};
+            data.investors.forEach(inv => {
+                investorTotals[inv.id] = 0;
+            });
+            
+            let grandTotal = 0;
+            data.investments.forEach(investment => {
+                grandTotal += investment.totalAmount;
+                Object.keys(investment.amounts).forEach(investorId => {
+                    if (investorTotals[investorId] !== undefined) {
+                        investorTotals[investorId] += investment.amounts[investorId];
+                    }
+                });
+            });
+            
+            let html = `
+                <div class="stat-card">
+                    <h4>Total Investment</h4>
+                    <div class="value">৳${grandTotal.toFixed(2)}</div>
+                </div>
+            `;
+            
+            data.investors.forEach(investor => {
+                const total = investorTotals[investor.id];
+                const percent = grandTotal > 0 ? (total / grandTotal * 100) : 0;
+                html += `
+                    <div class="stat-card">
+                        <h4>${investor.name} Total</h4>
+                        <div class="value">৳${total.toFixed(2)}</div>
+                        <p style="margin-top: 10px; font-size: 14px;">${percent.toFixed(2)}%</p>
+                    </div>
+                `;
+            });
+            
+            grid.innerHTML = html;
+        }
+
+        // Delete functions
+        function deleteItem(category, id) {
+            if (confirm('Are you sure you want to delete this record?')) {
+                data[category] = data[category].filter(item => item.id !== id);
+                saveData();
+                showAlert('Record deleted successfully!', 'success');
+            }
+        }
+
+        // Update all views
+        function updateAllViews() {
+            updateLeaseTable();
+            updateInventoryTable();
+            updateFeedingTable();
+            updateWaterTable();
+            updatePondList();
+            updateHealthTable();
+            updateMortalityTable();
+            updateAllExpensesTable();
+            updateExpenseView();
+            updateInvestorUI();
+            updateCashTable();
+            updateSalesTable();
+            updateEquipmentTable();
+            updateDashboard();
+            updateReports();
+        }
+
+        function updateLeaseTable() {
+            const tbody = document.getElementById('leaseBody');
+            tbody.innerHTML = '';
+            
+            // Sort by date ascending
+            const sortedLeases = [...data.lease].sort((a, b) => a.startDate.localeCompare(b.startDate));
+            
+            sortedLeases.forEach(item => {
+                // Handle both old (single name) and new (array of names) formats
+                const leasorNames = Array.isArray(item.leasorNames) ? item.leasorNames : [item.leasorName || ''];
+                const leaseeNames = Array.isArray(item.leaseeNames) ? item.leaseeNames : [item.leaseeName || ''];
+                
+                const leasorsDisplay = leasorNames.join(', ');
+                const leaseesDisplay = leaseeNames.join(', ');
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.startDate}</td>
+                        <td>${item.endDate || '-'}</td>
+                        <td>${item.pondName}</td>
+                        <td>${item.pondArea}</td>
+                        <td>${item.contractPeriod}</td>
+                        <td>৳${item.cost.toFixed(2)}</td>
+                        <td><span style="padding: 4px 8px; border-radius: 4px; background: ${item.paymentStatus === 'Paid' ? '#10b981' : item.paymentStatus === 'Pending' ? '#ef4444' : '#f59e0b'}; color: white; font-size: 12px;">${item.paymentStatus}</span></td>
+                        <td>${leasorsDisplay}</td>
+                        <td>${leaseesDisplay}</td>
+                        <td>${item.notes || '-'}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button onclick="editLease(${item.id})" class="btn btn-primary btn-small">Edit</button>
+                                <button onclick="deleteItem('lease', ${item.id})" class="btn btn-danger btn-small">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            if (sortedLeases.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; padding: 40px;">No lease records yet</td></tr>';
+            }
+        }
+
+        function updateInventoryTable() {
+            const tbody = document.getElementById('inventoryBody');
+            tbody.innerHTML = '';
+            const sorted = [...data.inventory].sort((a, b) => a.date.localeCompare(b.date));
+            sorted.forEach(item => {
+                const quantityKg = item.quantityKg || (item.quantityUnit === 'kg' ? item.quantity : 0) || 0;
+                const quantityPc = item.quantityPc || (item.quantityUnit === 'pieces' ? item.quantity : 0) || 0;
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.date}</td>
+                        <td>${item.species}</td>
+                        <td>${quantityKg > 0 ? quantityKg.toFixed(2) : '-'}</td>
+                        <td>${quantityPc > 0 ? quantityPc.toFixed(0) : '-'}</td>
+                        <td>${item.price ? '৳' + item.price.toFixed(2) : '-'}</td>
+                        <td>${item.vendor || '-'}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button onclick="editInventory(${item.id})" class="btn btn-primary btn-small">Edit</button>
+                                <button onclick="deleteItem('inventory', ${item.id})" class="btn btn-danger btn-small">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function updateFeedingTable() {
+            const tbody = document.getElementById('feedingBody');
+            tbody.innerHTML = '';
+            const sorted = [...data.feeding].sort((a, b) => a.date.localeCompare(b.date));
+            sorted.forEach(item => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.date}</td>
+                        <td>${item.pond}</td>
+                        <td>${item.type || '-'}</td>
+                        <td>${item.amount}</td>
+                        <td>${item.cost ? '৳' + item.cost.toFixed(2) : '-'}</td>
+                        <td>${item.time || '-'}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button onclick="editFeeding(${item.id})" class="btn btn-primary btn-small">Edit</button>
+                                <button onclick="deleteItem('feeding', ${item.id})" class="btn btn-danger btn-small">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function updateWaterTable() {
+            const tbody = document.getElementById('waterBody');
+            tbody.innerHTML = '';
+            const sorted = [...data.water].sort((a, b) => a.date.localeCompare(b.date));
+            sorted.forEach(item => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.date}</td>
+                        <td>${item.ph || '-'}</td>
+                        <td>${item.temp || '-'}</td>
+                        <td>${item.oxygen || '-'}</td>
+                        <td>${item.ammonia || '-'}</td>
+                        <td>${item.tds || '-'}</td>
+                        <td>${item.transparency || '-'}</td>
+                        <td>${item.alkalinity || '-'}</td>
+                        <td>${item.ec || '-'}</td>
+                        <td>${item.salinity || '-'}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button onclick="editWater(${item.id})" class="btn btn-primary btn-small">Edit</button>
+                                <button onclick="deleteItem('water', ${item.id})" class="btn btn-danger btn-small">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function updatePondList() {
+            const container = document.getElementById('pondList');
+            if (data.ponds.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>No ponds added yet. Add your first pond above!</p></div>';
+                return;
+            }
+            container.innerHTML = '';
+            data.ponds.forEach(pond => {
+                container.innerHTML += `
+                    <div class="pond-card">
+                        <h4>🏊 ${pond.name}</h4>
+                        <div class="pond-stats">
+                            <div class="pond-stat">
+                                <label>Size</label>
+                                <div class="value">${pond.size || '-'} m²</div>
+                            </div>
+                            <div class="pond-stat">
+                                <label>Depth</label>
+                                <div class="value">${pond.depth || '-'} m</div>
+                            </div>
+                            <div class="pond-stat">
+                                <label>Species</label>
+                                <div class="value">${pond.species || '-'}</div>
+                            </div>
+                            <div class="pond-stat">
+                                <label>Fish Count</label>
+                                <div class="value">${pond.count || '-'}</div>
+                            </div>
+                            <div class="pond-stat">
+                                <label>Status</label>
+                                <div class="value">${pond.status}</div>
+                            </div>
+                        </div>
+                        ${pond.notes ? `<p style="margin-top: 15px; color: #6b7280;"><strong>Notes:</strong> ${pond.notes}</p>` : ''}
+                        <div class="action-buttons" style="margin-top: 15px;">
+                            <button onclick="editPond(${pond.id})" class="btn btn-primary btn-small">Edit</button>
+                            <button onclick="deleteItem('ponds', ${pond.id})" class="btn btn-danger btn-small">Delete</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function updateHealthTable() {
+            const tbody = document.getElementById('healthBody');
+            tbody.innerHTML = '';
+            const sorted = [...data.health].sort((a, b) => a.date.localeCompare(b.date));
+            sorted.forEach(item => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.date}</td>
+                        <td>${item.pond}</td>
+                        <td>${item.type}</td>
+                        <td>${item.count || '-'}</td>
+                        <td>${item.treatment || '-'}</td>
+                        <td>${item.cost ? '৳' + item.cost.toFixed(2) : '-'}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button onclick="editHealth(${item.id})" class="btn btn-primary btn-small">Edit</button>
+                                <button onclick="deleteItem('health', ${item.id})" class="btn btn-danger btn-small">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function updateMortalityTable() {
+            const tbody = document.getElementById('mortalityBody');
+            tbody.innerHTML = '';
+            
+            // Sort by date ascending
+            const sortedRecords = [...data.mortality].sort((a, b) => a.date.localeCompare(b.date));
+            
+            sortedRecords.forEach(item => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.date}</td>
+                        <td style="color: #ef4444; font-weight: 600;">${item.count}</td>
+                        <td style="color: #f59e0b; font-weight: 600;">${item.weight.toFixed(2)} kg</td>
+                        <td>${item.species || '-'}</td>
+                        <td>${item.cost ? '৳' + item.cost.toFixed(2) : '-'}</td>
+                        <td>${item.notes || '-'}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button onclick="editMortality(${item.id})" class="btn btn-primary btn-small">Edit</button>
+                                <button onclick="deleteItem('mortality', ${item.id})" class="btn btn-danger btn-small">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            if (sortedRecords.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px;">No mortality records yet</td></tr>';
+            }
+            
+            // Calculate totals and mortality rate
+            const totalDeadCount = data.mortality.reduce((sum, m) => sum + (m.count || 0), 0);
+            const totalDeadWeight = data.mortality.reduce((sum, m) => sum + (m.weight || 0), 0);
+            
+            // Calculate total fish from inventory
+            const totalFishPc = data.inventory.reduce((sum, item) => {
+                if (item.quantityPc) return sum + item.quantityPc;
+                if (item.quantityUnit === 'pieces') return sum + (item.quantity || 0);
+                return sum;
+            }, 0);
+            
+            const mortalityRate = totalFishPc > 0 ? ((totalDeadCount / totalFishPc) * 100) : 0;
+            
+            // Update summary cards
+            document.getElementById('total_dead_count').textContent = totalDeadCount;
+            document.getElementById('total_dead_weight').textContent = totalDeadWeight.toFixed(2) + ' kg';
+            document.getElementById('mortality_rate').textContent = mortalityRate.toFixed(2) + '%';
+        }
+
+        function updateCashTable() {
+            const tbody = document.getElementById('cashBody');
+            tbody.innerHTML = '';
+            
+            // Sort by date ascending to calculate running balance
+            const sortedTransactions = [...data.cashTransactions].sort((a, b) => a.date.localeCompare(b.date));
+            
+            let runningBalance = 0;
+            
+            sortedTransactions.forEach(item => {
+                // Calculate running balance
+                if (item.type === 'Cash In') {
+                    runningBalance += item.amount;
+                } else {
+                    runningBalance -= item.amount;
+                }
+                
+                const typeColor = item.type === 'Cash In' ? '#10b981' : '#ef4444';
+                const typeSign = item.type === 'Cash In' ? '+' : '-';
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.date}</td>
+                        <td><span style="color: ${typeColor}; font-weight: 600;">${item.type}</span></td>
+                        <td>${item.category}</td>
+                        <td style="color: ${typeColor}; font-weight: 600;">${typeSign}৳${item.amount.toFixed(2)}</td>
+                        <td style="font-weight: 600;">৳${runningBalance.toFixed(2)}</td>
+                        <td>${item.party || '-'}</td>
+                        <td>${item.paymentMethod}</td>
+                        <td>${item.description || '-'}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button onclick="editCashTransaction(${item.id})" class="btn btn-primary btn-small">Edit</button>
+                                <button onclick="deleteItem('cashTransactions', ${item.id})" class="btn btn-danger btn-small">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            if (sortedTransactions.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 40px;">No manual cash transactions yet</td></tr>';
+            }
+            
+            // Calculate comprehensive cash balance from all system activities
+            
+            // CASH IN (Income Sources)
+            const salesIncome = data.sales.reduce((sum, s) => sum + (s.total || 0), 0);
+            const investmentReceived = data.investments.reduce((sum, inv) => sum + (inv.totalAmount || 0), 0);
+            const manualCashIn = data.cashTransactions.filter(t => t.type === 'Cash In').reduce((sum, t) => sum + t.amount, 0);
+            
+            const totalCashIn = salesIncome + investmentReceived + manualCashIn;
+            
+            // CASH OUT (Expense Sources)
+            const leaseCost = data.lease.reduce((sum, l) => sum + (l.cost || 0), 0);
+            const inventoryCost = data.inventory.reduce((sum, i) => sum + (i.price || 0), 0);
+            const feedingCost = data.feeding.reduce((sum, f) => sum + (f.cost || 0), 0);
+            const healthCost = data.health.reduce((sum, h) => sum + (h.cost || 0), 0);
+            const mortalityCost = data.mortality.reduce((sum, m) => sum + (m.cost || 0), 0);
+            const otherExpenses = data.expenses.reduce((sum, e) => sum + (e.amount || 0), 0);
+            const equipmentCost = data.equipment.reduce((sum, eq) => sum + (eq.cost || 0), 0);
+            const manualCashOut = data.cashTransactions.filter(t => t.type === 'Cash Out').reduce((sum, t) => sum + t.amount, 0);
+            
+            const totalCashOut = leaseCost + inventoryCost + feedingCost + healthCost + otherExpenses + equipmentCost + manualCashOut - mortalityCost;
+            
+            // Current Balance
+            const currentBalance = totalCashIn - totalCashOut;
+            
+            // Update summary cards
+            document.getElementById('current_cash_balance').textContent = '৳' + currentBalance.toFixed(2);
+            document.getElementById('total_cash_in').textContent = '৳' + totalCashIn.toFixed(2);
+            document.getElementById('total_cash_out').textContent = '৳' + totalCashOut.toFixed(2);
+            
+            // Update Cash In Breakdown
+            const cashInBreakdown = document.getElementById('cashInBreakdown');
+            cashInBreakdown.innerHTML = `
+                <tr>
+                    <td>Sales Revenue</td>
+                    <td style="color: #10b981; font-weight: 600;">৳${salesIncome.toFixed(2)}</td>
+                </tr>
+                <tr>
+                    <td>Investment Received</td>
+                    <td style="color: #10b981; font-weight: 600;">৳${investmentReceived.toFixed(2)}</td>
+                </tr>
+                <tr>
+                    <td>Manual Cash In</td>
+                    <td style="color: #10b981; font-weight: 600;">৳${manualCashIn.toFixed(2)}</td>
+                </tr>
+                <tr style="background: #f3f4f6; font-weight: 700;">
+                    <td>TOTAL CASH IN</td>
+                    <td style="color: #10b981;">৳${totalCashIn.toFixed(2)}</td>
+                </tr>
+            `;
+            
+            // Update Cash Out Breakdown
+            const cashOutBreakdown = document.getElementById('cashOutBreakdown');
+            cashOutBreakdown.innerHTML = `
+                <tr>
+                    <td>Lease Payments</td>
+                    <td style="color: #ef4444; font-weight: 600;">৳${leaseCost.toFixed(2)}</td>
+                </tr>
+                <tr>
+                    <td>Fish Inventory Purchase</td>
+                    <td style="color: #ef4444; font-weight: 600;">৳${inventoryCost.toFixed(2)}</td>
+                </tr>
+                <tr>
+                    <td>Feeding Cost</td>
+                    <td style="color: #ef4444; font-weight: 600;">৳${feedingCost.toFixed(2)}</td>
+                </tr>
+                <tr>
+                    <td>Health & Disease Cost</td>
+                    <td style="color: #ef4444; font-weight: 600;">৳${healthCost.toFixed(2)}</td>
+                </tr>
+                <tr style="background: #ffebe9;">
+                    <td>Mortality Cost (Recovery)</td>
+                    <td style="color: #10b981; font-weight: 600;">-৳${mortalityCost.toFixed(2)}</td>
+                </tr>
+                <tr>
+                    <td>Current Expenses</td>
+                    <td style="color: #ef4444; font-weight: 600;">৳${otherExpenses.toFixed(2)}</td>
+                </tr>
+                <tr>
+                    <td>Equipment Cost</td>
+                    <td style="color: #ef4444; font-weight: 600;">৳${equipmentCost.toFixed(2)}</td>
+                </tr>
+                <tr>
+                    <td>Manual Cash Out</td>
+                    <td style="color: #ef4444; font-weight: 600;">৳${manualCashOut.toFixed(2)}</td>
+                </tr>
+                <tr style="background: #f3f4f6; font-weight: 700;">
+                    <td>TOTAL CASH OUT</td>
+                    <td style="color: #ef4444;">৳${totalCashOut.toFixed(2)}</td>
+                </tr>
+            `;
+        }
+
+        function updateSalesTable() {
+            const tbody = document.getElementById('salesBody');
+            tbody.innerHTML = '';
+            const sorted = [...data.sales].sort((a, b) => a.date.localeCompare(b.date));
+            sorted.forEach(item => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.date}</td>
+                        <td>${item.customer}</td>
+                        <td>${item.contact || '-'}</td>
+                        <td>${item.species}</td>
+                        <td>${item.quantity} ${item.unit}</td>
+                        <td>৳${item.total.toFixed(2)}</td>
+                        <td>${item.payment}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button onclick="editSale(${item.id})" class="btn btn-primary btn-small">Edit</button>
+                                <button onclick="deleteItem('sales', ${item.id})" class="btn btn-danger btn-small">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function updateEquipmentTable() {
+            const tbody = document.getElementById('equipmentBody');
+            tbody.innerHTML = '';
+            const sorted = [...data.equipment].sort((a, b) => a.date.localeCompare(b.date));
+            sorted.forEach(item => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.date}</td>
+                        <td>${item.name}</td>
+                        <td>${item.type}</td>
+                        <td>${item.action}</td>
+                        <td>${item.cost ? '৳' + item.cost.toFixed(2) : '-'}</td>
+                        <td>${item.location || '-'}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button onclick="editEquipment(${item.id})" class="btn btn-primary btn-small">Edit</button>
+                                <button onclick="deleteItem('equipment', ${item.id})" class="btn btn-danger btn-small">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function updateExpenseView() {
+            const selectedMonth = document.getElementById('expense_view_month').value;
+            const tbody = document.getElementById('expenseBody');
+            
+            if (!selectedMonth) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 40px;">Please select a month to view expenses</td></tr>';
+                document.getElementById('expense_month_total').value = '';
+                return;
+            }
+
+            // Get all expenses for selected month
+            const monthExpenses = data.expenses.filter(e => e.month === selectedMonth);
+            
+            // Group by category and calculate cumulative
+            const categoryTotals = {};
+            let overallCumulative = 0;
+            
+            monthExpenses.forEach(exp => {
+                if (!categoryTotals[exp.category]) {
+                    categoryTotals[exp.category] = 0;
+                }
+                categoryTotals[exp.category] += exp.amount;
+            });
+
+            tbody.innerHTML = '';
+            let slNo = 1;
+            let monthTotal = 0;
+
+            for (const [category, amount] of Object.entries(categoryTotals)) {
+                overallCumulative += amount;
+                monthTotal += amount;
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${slNo}</td>
+                        <td>${category}</td>
+                        <td>৳${amount.toFixed(2)}</td>
+                        <td>৳${overallCumulative.toFixed(2)}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button onclick="viewCategoryDetails('${category}', '${selectedMonth}')" class="btn btn-primary btn-small">Details</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                slNo++;
+            }
+
+            // Add total row
+            tbody.innerHTML += `
+                <tr style="background: #3b82f6; color: white; font-weight: bold;">
+                    <td colspan="2">TOTAL</td>
+                    <td>৳${monthTotal.toFixed(2)}</td>
+                    <td>৳${overallCumulative.toFixed(2)}</td>
+                    <td></td>
+                </tr>
+            `;
+
+            document.getElementById('expense_month_total').value = '৳' + monthTotal.toFixed(2);
+
+            // Update all expenses table
+            updateAllExpensesTable();
+        }
+
+        function updateAllExpensesTable() {
+            const tbody = document.getElementById('expenseAllBody');
+            tbody.innerHTML = '';
+            
+            // Sort by date ascending
+            const sortedExpenses = [...data.expenses].sort((a, b) => a.date.localeCompare(b.date));
+            
+            sortedExpenses.forEach(item => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.date}</td>
+                        <td>${item.category}</td>
+                        <td>${item.subCategory || '-'}</td>
+                        <td>৳${item.amount.toFixed(2)}</td>
+                        <td>${item.notes || '-'}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button onclick="editExpense(${item.id})" class="btn btn-primary btn-small">Edit</button>
+                                <button onclick="deleteItem('expenses', ${item.id})" class="btn btn-danger btn-small">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            if (sortedExpenses.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px;">No expenses recorded yet</td></tr>';
+            }
+        }
+
+        // Modal editing system
+        let currentEditItem = null;
+        let currentEditType = null;
+
+        window.closeEditModal = function() {
+            document.getElementById('editModal').style.display = 'none';
+            currentEditItem = null;
+            currentEditType = null;
+        }
+
+        window.saveEdit = function() {
+            if (!currentEditItem || !currentEditType) return;
+            
+            const formFields = document.getElementById('editFormFields').querySelectorAll('input, select, textarea');
+            
+            formFields.forEach(field => {
+                const fieldName = field.dataset.field;
+                let value = field.value;
+                
+                // Convert to appropriate type
+                if (field.type === 'number') {
+                    value = parseFloat(value) || 0;
+                } else if (field.type === 'date') {
+                    if (fieldName === 'date' && currentEditItem.month !== undefined) {
+                        currentEditItem.month = value.substring(0, 7);
+                    }
+                }
+                
+                // Handle lease names - convert comma-separated to array
+                if (fieldName === 'leasorNamesText') {
+                    currentEditItem.leasorNames = value.split(',').map(name => name.trim()).filter(name => name);
+                } else if (fieldName === 'leaseeNamesText') {
+                    currentEditItem.leaseeNames = value.split(',').map(name => name.trim()).filter(name => name);
+                } else {
+                    currentEditItem[fieldName] = value;
+                }
+            });
+            
+            saveData();
+            closeEditModal();
+            showAlert(`${currentEditType} updated successfully!`, 'success');
+        }
+
+        function openEditModal(title, fields) {
+            document.getElementById('modalTitle').textContent = title;
+            const container = document.getElementById('editFormFields');
+            container.innerHTML = '';
+            
+            fields.forEach(field => {
+                const formGroup = document.createElement('div');
+                formGroup.className = 'form-group';
+                formGroup.style.marginBottom = '20px';
+                
+                const label = document.createElement('label');
+                label.textContent = field.label;
+                formGroup.appendChild(label);
+                
+                let input;
+                if (field.type === 'textarea') {
+                    input = document.createElement('textarea');
+                    input.rows = 3;
+                } else if (field.type === 'select') {
+                    input = document.createElement('select');
+                    field.options.forEach(opt => {
+                        const option = document.createElement('option');
+                        option.value = opt;
+                        option.textContent = opt;
+                        input.appendChild(option);
+                    });
+                } else {
+                    input = document.createElement('input');
+                    input.type = field.type || 'text';
+                    if (field.type === 'number') {
+                        input.step = field.step || '0.01';
+                    }
+                }
+                
+                input.value = field.value || '';
+                input.dataset.field = field.name;
+                if (field.placeholder) input.placeholder = field.placeholder;
+                
+                formGroup.appendChild(input);
+                container.appendChild(formGroup);
+            });
+            
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        window.editExpense = function(expenseId) {
+            const expense = data.expenses.find(e => e.id === expenseId);
+            if (!expense) return;
+            
+            currentEditItem = expense;
+            currentEditType = 'Expense';
+            
+            openEditModal('Edit Expense', [
+                { label: 'Date', name: 'date', type: 'date', value: expense.date },
+                { label: 'Category', name: 'category', type: 'text', value: expense.category },
+                { label: 'Sub-Category', name: 'subCategory', type: 'text', value: expense.subCategory || '' },
+                { label: 'Amount (BDT)', name: 'amount', type: 'number', value: expense.amount },
+                { label: 'Notes', name: 'notes', type: 'textarea', value: expense.notes || '' }
+            ]);
+        }
+
+        window.editLease = function(leaseId) {
+            const item = data.lease.find(l => l.id === leaseId);
+            if (!item) return;
+            
+            currentEditItem = item;
+            currentEditType = 'Lease';
+            
+            // Handle both old (single name) and new (array of names) formats
+            const leasorNames = Array.isArray(item.leasorNames) ? item.leasorNames.join(', ') : (item.leasorName || '');
+            const leaseeNames = Array.isArray(item.leaseeNames) ? item.leaseeNames.join(', ') : (item.leaseeName || '');
+            
+            openEditModal('Edit Lease Record', [
+                { label: 'Start Date', name: 'startDate', type: 'date', value: item.startDate },
+                { label: 'End Date', name: 'endDate', type: 'date', value: item.endDate || '' },
+                { label: 'Leasing Pond Name', name: 'pondName', type: 'text', value: item.pondName },
+                { label: 'Leasing Pond Area', name: 'pondArea', type: 'text', value: item.pondArea },
+                { label: 'Lease Contract Period', name: 'contractPeriod', type: 'text', value: item.contractPeriod },
+                { label: 'Leasing Cost (BDT)', name: 'cost', type: 'number', value: item.cost },
+                { label: 'Payment Status', name: 'paymentStatus', type: 'select', value: item.paymentStatus, options: ['Paid', 'Pending', 'Partial'] },
+                { label: 'Leasor Names (comma-separated)', name: 'leasorNamesText', type: 'text', value: leasorNames },
+                { label: 'Leasee Names (comma-separated)', name: 'leaseeNamesText', type: 'text', value: leaseeNames },
+                { label: 'Notes', name: 'notes', type: 'textarea', value: item.notes || '' }
+            ]);
+        }
+
+        window.editInventory = function(inventoryId) {
+            const item = data.inventory.find(i => i.id === inventoryId);
+            if (!item) return;
+            
+            currentEditItem = item;
+            currentEditType = 'Inventory';
+            
+            // Handle both old and new data formats
+            const quantityKg = item.quantityKg || (item.quantityUnit === 'kg' ? item.quantity : 0) || 0;
+            const quantityPc = item.quantityPc || (item.quantityUnit === 'pieces' ? item.quantity : 0) || 0;
+            
+            openEditModal('Edit Inventory', [
+                { label: 'Date', name: 'date', type: 'date', value: item.date },
+                { label: 'Species', name: 'species', type: 'text', value: item.species },
+                { label: 'Quantity - Kg', name: 'quantityKg', type: 'number', value: quantityKg },
+                { label: 'Quantity - Pc', name: 'quantityPc', type: 'number', value: quantityPc },
+                { label: 'Purchase Price (BDT)', name: 'price', type: 'number', value: item.price || '' },
+                { label: 'Vendor Name', name: 'vendor', type: 'text', value: item.vendor || '' },
+                { label: 'Notes', name: 'notes', type: 'textarea', value: item.notes || '' }
+            ]);
+        }
+
+        window.editPond = function(pondId) {
+            const item = data.ponds.find(p => p.id === pondId);
+            if (!item) return;
+            currentEditItem = item;
+            currentEditType = 'Pond';
+            openEditModal('Edit Pond', [
+                { label: 'Pond Name', name: 'name', type: 'text', value: item.name || '' },
+                { label: 'Size (m²)', name: 'size', type: 'number', value: item.size || '', step: '0.01' },
+                { label: 'Depth (m)', name: 'depth', type: 'number', value: item.depth || '', step: '0.1' },
+                { label: 'Species', name: 'species', type: 'text', value: item.species || '' },
+                { label: 'Fish Count', name: 'count', type: 'number', value: item.count || '' },
+                { label: 'Status', name: 'status', type: 'select', value: item.status, options: ['Active', 'Maintenance', 'Empty'] },
+                { label: 'Notes', name: 'notes', type: 'textarea', value: item.notes || '' }
+            ]);
+        }
+
+        window.editFeeding = function(feedingId) {
+            const item = data.feeding.find(f => f.id === feedingId);
+            if (!item) return;
+            currentEditItem = item;
+            currentEditType = 'Feeding';
+            openEditModal('Edit Feeding Record', [
+                { label: 'Date', name: 'date', type: 'date', value: item.date },
+                { label: 'Pond/Tank', name: 'pond', type: 'text', value: item.pond || '' },
+                { label: 'Feed Type', name: 'type', type: 'text', value: item.type || '' },
+                { label: 'Amount (kg)', name: 'amount', type: 'number', value: item.amount, step: '0.01' },
+                { label: 'Cost (BDT)', name: 'cost', type: 'number', value: item.cost || '', step: '0.01' },
+                { label: 'Time', name: 'time', type: 'text', value: item.time || '' },
+                { label: 'Notes', name: 'notes', type: 'textarea', value: item.notes || '' }
+            ]);
+        }
+
+        window.editHealth = function(healthId) {
+            const item = data.health.find(h => h.id === healthId);
+            if (!item) return;
+            currentEditItem = item;
+            currentEditType = 'Health';
+            openEditModal('Edit Health Record', [
+                { label: 'Date', name: 'date', type: 'date', value: item.date },
+                { label: 'Pond/Tank', name: 'pond', type: 'text', value: item.pond || '' },
+                { label: 'Record Type', name: 'type', type: 'select', value: item.type, options: ['Routine Check', 'Disease', 'Mortality', 'Treatment'] },
+                { label: 'Affected Count', name: 'count', type: 'number', value: item.count || '' },
+                { label: 'Treatment', name: 'treatment', type: 'text', value: item.treatment || '' },
+                { label: 'Cost (BDT)', name: 'cost', type: 'number', value: item.cost || '', step: '0.01' },
+                { label: 'Notes', name: 'notes', type: 'textarea', value: item.notes || '' }
+            ]);
+        }
+
+        window.editEquipment = function(equipmentId) {
+            const item = data.equipment.find(e => e.id === equipmentId);
+            if (!item) return;
+            currentEditItem = item;
+            currentEditType = 'Equipment';
+            openEditModal('Edit Equipment Record', [
+                { label: 'Date', name: 'date', type: 'date', value: item.date },
+                { label: 'Equipment Name', name: 'name', type: 'text', value: item.name || '' },
+                { label: 'Type', name: 'type', type: 'select', value: item.type, options: ['Aerator', 'Pump', 'Filter', 'Feeder', 'Net', 'Other'] },
+                { label: 'Action', name: 'action', type: 'select', value: item.action, options: ['Purchase', 'Maintenance', 'Repair', 'Replacement'] },
+                { label: 'Cost (BDT)', name: 'cost', type: 'number', value: item.cost || '', step: '0.01' },
+                { label: 'Location', name: 'location', type: 'text', value: item.location || '' },
+                { label: 'Notes', name: 'notes', type: 'textarea', value: item.notes || '' }
+            ]);
+        }
+
+        window.editWater = function(waterId) {
+            const item = data.water.find(w => w.id === waterId);
+            if (!item) return;
+            
+            currentEditItem = item;
+            currentEditType = 'Water Quality';
+            
+            openEditModal('Edit Water Quality', [
+                { label: 'Date', name: 'date', type: 'date', value: item.date },
+                { label: 'pH Level', name: 'ph', type: 'number', value: item.ph || '', step: '0.1' },
+                { label: 'Temperature (°C)', name: 'temp', type: 'number', value: item.temp || '', step: '0.1' },
+                { label: 'Dissolved Oxygen (mg/L)', name: 'oxygen', type: 'number', value: item.oxygen || '', step: '0.1' },
+                { label: 'Ammonia (mg/L)', name: 'ammonia', type: 'number', value: item.ammonia || '', step: '0.01' },
+                { label: 'TDS (Total Dissolved Solids)', name: 'tds', type: 'number', value: item.tds || '', step: '0.1' },
+                { label: 'Transparency (cm)', name: 'transparency', type: 'number', value: item.transparency || '', step: '0.1' },
+                { label: 'Alkalinity (mg/L)', name: 'alkalinity', type: 'number', value: item.alkalinity || '', step: '0.1' },
+                { label: 'Electrical Conductivity (μS/cm)', name: 'ec', type: 'number', value: item.ec || '', step: '0.01' },
+                { label: 'Salinity (ppt)', name: 'salinity', type: 'number', value: item.salinity || '', step: '0.01' },
+                { label: 'Notes', name: 'notes', type: 'textarea', value: item.notes || '' }
+            ]);
+        }
+
+        window.editMortality = function(mortalityId) {
+            const item = data.mortality.find(m => m.id === mortalityId);
+            if (!item) return;
+            
+            currentEditItem = item;
+            currentEditType = 'Mortality';
+            
+            openEditModal('Edit Mortality Record', [
+                { label: 'Date', name: 'date', type: 'date', value: item.date },
+                { label: 'Number of Dead Fish', name: 'count', type: 'number', value: item.count },
+                { label: 'Weight (kg)', name: 'weight', type: 'number', value: item.weight, step: '0.01' },
+                { label: 'Species', name: 'species', type: 'text', value: item.species || '' },
+                { label: 'Cost (BDT)', name: 'cost', type: 'number', value: item.cost || '', step: '0.01' },
+                { label: 'Cause/Notes', name: 'notes', type: 'textarea', value: item.notes || '' }
+            ]);
+        }
+
+        window.editCashTransaction = function(cashId) {
+            const item = data.cashTransactions.find(c => c.id === cashId);
+            if (!item) return;
+            
+            currentEditItem = item;
+            currentEditType = 'Cash Transaction';
+            
+            openEditModal('Edit Cash Transaction', [
+                { label: 'Date', name: 'date', type: 'date', value: item.date },
+                { label: 'Transaction Type', name: 'type', type: 'select', value: item.type, options: ['Cash In', 'Cash Out'] },
+                { label: 'Category', name: 'category', type: 'text', value: item.category },
+                { label: 'Amount (BDT)', name: 'amount', type: 'number', value: item.amount },
+                { label: 'Received From / Paid To', name: 'party', type: 'text', value: item.party || '' },
+                { label: 'Payment Method', name: 'paymentMethod', type: 'select', value: item.paymentMethod, options: ['Cash', 'Bank Transfer', 'Mobile Banking', 'Check'] },
+                { label: 'Description', name: 'description', type: 'textarea', value: item.description || '' }
+            ]);
+        }
+
+        window.editSale = function(saleId) {
+            const sale = data.sales.find(s => s.id === saleId);
+            if (!sale) return;
+            
+            currentEditItem = sale;
+            currentEditType = 'Sale';
+            
+            openEditModal('Edit Sale', [
+                { label: 'Date', name: 'date', type: 'date', value: sale.date },
+                { label: 'Customer Name', name: 'customer', type: 'text', value: sale.customer },
+                { label: 'Customer Contact', name: 'contact', type: 'text', value: sale.contact || '' },
+                { label: 'Species', name: 'species', type: 'text', value: sale.species },
+                { label: 'Quantity', name: 'quantity', type: 'number', value: sale.quantity },
+                { label: 'Unit', name: 'unit', type: 'select', value: sale.unit, options: ['kg', 'count'] },
+                { label: 'Price per Unit (BDT)', name: 'price', type: 'number', value: sale.price },
+                { label: 'Total Amount (BDT)', name: 'total', type: 'number', value: sale.total },
+                { label: 'Payment Status', name: 'payment', type: 'select', value: sale.payment, options: ['Paid', 'Pending', 'Partial'] },
+                { label: 'Notes', name: 'notes', type: 'textarea', value: sale.notes || '' }
+            ]);
+        }
+
+        window.editInvestment = function(investmentId) {
+            const investment = data.investments.find(i => i.id === investmentId);
+            if (!investment) return;
+            
+            currentEditItem = investment;
+            currentEditType = 'Investment';
+            
+            const fields = [
+                { label: 'Date', name: 'date', type: 'date', value: investment.date }
+            ];
+            
+            // Add fields for each investor
+            data.investors.forEach(investor => {
+                fields.push({
+                    label: `${investor.name} Amount (BDT)`,
+                    name: `amount_${investor.id}`,
+                    type: 'number',
+                    value: investment.amounts[investor.id] || 0
+                });
+            });
+            
+            fields.push({ label: 'Remarks', name: 'remarks', type: 'textarea', value: investment.remarks || '' });
+            
+            openEditModal('Edit Investment', fields);
+        }
+
+        // Override saveEdit for investment to handle amounts object
+        const originalSaveEdit = window.saveEdit;
+        window.saveEdit = function() {
+            if (currentEditType === 'Investment' && currentEditItem) {
+                const formFields = document.getElementById('editFormFields').querySelectorAll('input, select, textarea');
+                
+                formFields.forEach(field => {
+                    const fieldName = field.dataset.field;
+                    
+                    if (fieldName.startsWith('amount_')) {
+                        const investorId = parseInt(fieldName.replace('amount_', ''));
+                        currentEditItem.amounts[investorId] = parseFloat(field.value) || 0;
+                    } else {
+                        let value = field.value;
+                        if (field.type === 'number') {
+                            value = parseFloat(value) || 0;
+                        } else if (field.type === 'date' && fieldName === 'date') {
+                            currentEditItem.date = value;
+                        } else {
+                            currentEditItem[fieldName] = value;
+                        }
+                    }
+                });
+                
+                // Recalculate total
+                currentEditItem.totalAmount = Object.values(currentEditItem.amounts).reduce((sum, amt) => sum + amt, 0);
+                
+                saveData();
+                closeEditModal();
+                showAlert('Investment updated successfully!', 'success');
+            } else {
+                originalSaveEdit();
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('editModal');
+            if (event.target === modal) {
+                closeEditModal();
+            }
+        }
+
+        function updateCategoryDatalist() {
+            // Legacy function - kept for compatibility
+        }
+
+        function updateInvestmentTable() {
+            const tbody = document.getElementById('investmentBody');
+            tbody.innerHTML = '';
+            
+            if (data.investors.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px;">Please add investors first</td></tr>';
+                return;
+            }
+            
+            // Sort by date
+            const sortedInvestments = [...data.investments].sort((a, b) => a.date.localeCompare(b.date));
+            
+            let cumulativeTotal = 0;
+            const investorCumulatives = {};
+            data.investors.forEach(inv => {
+                investorCumulatives[inv.id] = 0;
+            });
+            
+            sortedInvestments.forEach((item, index) => {
+                cumulativeTotal += item.totalAmount;
+                
+                let rowHtml = `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${item.date}</td>
+                `;
+                
+                // Add columns for each investor
+                data.investors.forEach(investor => {
+                    const amount = item.amounts[investor.id] || 0;
+                    investorCumulatives[investor.id] += amount;
+                    const percent = cumulativeTotal > 0 ? (investorCumulatives[investor.id] / cumulativeTotal * 100) : 0;
+                    
+                    rowHtml += `
+                        <td>৳${amount.toFixed(2)}</td>
+                        <td>${percent.toFixed(2)}%</td>
+                        <td>৳${investorCumulatives[investor.id].toFixed(2)}</td>
+                    `;
+                });
+                
+                rowHtml += `
+                        <td>৳${item.totalAmount.toFixed(2)}</td>
+                        <td>৳${cumulativeTotal.toFixed(2)}</td>
+                        <td>${item.remarks || '-'}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button onclick="editInvestment(${item.id})" class="btn btn-primary btn-small">Edit</button>
+                                <button onclick="deleteItem('investments', ${item.id})" class="btn btn-danger btn-small">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                
+                tbody.innerHTML += rowHtml;
+            });
+            
+            if (sortedInvestments.length === 0) {
+                const colspan = 6 + (data.investors.length * 3);
+                tbody.innerHTML = `<tr><td colspan="${colspan}" style="text-align: center; padding: 40px;">No investment entries yet</td></tr>`;
+            }
+            
+            updateInvestmentSummary();
+        }
+
+        function updateInvestmentPurposeDatalist() {
+            // No longer needed, but keeping for compatibility
+        }
+
+        function viewCategoryDetails(category, month) {
+            const categoryExpenses = data.expenses.filter(e => e.category === category && e.month === month);
+            let message = `${category} - ${month}\n\nDetails:\n`;
+            categoryExpenses.forEach((exp, idx) => {
+                message += `${idx + 1}. ৳${exp.amount.toFixed(2)}${exp.notes ? ' - ' + exp.notes : ''}\n`;
+            });
+            message += `\nTotal: ৳${categoryExpenses.reduce((sum, e) => sum + e.amount, 0).toFixed(2)}`;
+            alert(message);
+        }
+
+        function updateDashboard() {
+            // Calculate statistics - handle both old and new formats
+            const totalFishPieces = data.inventory.reduce((sum, item) => {
+                if (item.quantityPc) return sum + item.quantityPc;
+                if (item.quantityUnit === 'pieces') return sum + (item.quantity || 0);
+                return sum;
+            }, 0);
+            
+            const totalFishKg = data.inventory.reduce((sum, item) => {
+                if (item.quantityKg) return sum + item.quantityKg;
+                if (item.quantityUnit === 'kg') return sum + (item.quantity || 0);
+                return sum;
+            }, 0);
+            
+            const totalSales = data.sales.reduce((sum, item) => sum + item.total, 0);
+            const totalInvestment = data.investments.reduce((sum, item) => sum + item.totalAmount, 0);
+            const totalLeaseCost = data.lease.reduce((sum, item) => sum + (item.cost || 0), 0);
+            
+            // Calculate comprehensive total expenses (same as Reports)
+            // Mortality cost is SUBTRACTED (it's a loss/recovery, not an expense)
+            const mortalityCost = data.mortality.reduce((sum, item) => sum + (item.cost || 0), 0);
+            const totalExpenses = 
+                data.inventory.reduce((sum, item) => sum + (item.price || 0), 0) +
+                data.feeding.reduce((sum, item) => sum + (item.cost || 0), 0) +
+                data.health.reduce((sum, item) => sum + (item.cost || 0), 0) +
+                data.equipment.reduce((sum, item) => sum + (item.cost || 0), 0) +
+                data.expenses.reduce((sum, item) => sum + item.amount, 0) -
+                mortalityCost; // Subtract mortality cost
+            
+            // Calculate live fish (total fish - dead fish)
+            const totalDeadFishCount = data.mortality.reduce((sum, m) => sum + (m.count || 0), 0);
+            const totalDeadFishWeight = data.mortality.reduce((sum, m) => sum + (m.weight || 0), 0);
+            
+            const liveFishPieces = totalFishPieces - totalDeadFishCount;
+            const liveFishKg = totalFishKg - totalDeadFishWeight;
+
+            document.getElementById('dashboardStats').innerHTML = `
+                <div class="stat-card">
+                    <h4>Total Stock Fish (Pieces)</h4>
+                    <div class="value">${liveFishPieces > 0 ? liveFishPieces.toFixed(0) : 0}</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Total Stock Fish (kg)</h4>
+                    <div class="value">${liveFishKg > 0 ? liveFishKg.toFixed(2) : '0.00'}</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Total Lease Cost</h4>
+                    <div class="value">৳${totalLeaseCost.toFixed(2)}</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Total Investment</h4>
+                    <div class="value">৳${totalInvestment.toFixed(2)}</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Total Sales</h4>
+                    <div class="value">৳${totalSales.toFixed(2)}</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Total Expenses</h4>
+                    <div class="value">৳${totalExpenses.toFixed(2)}</div>
+                </div>
+            `;
+
+            // Recent activity
+            const allActivities = [
+                ...data.lease.map(l => ({date: l.startDate, type: 'Lease', desc: `Leased ${l.pondName} (${l.pondArea}) - ৳${l.cost}`})),
+                ...data.inventory.map(i => {
+                    const kgText = i.quantityKg ? `${i.quantityKg} kg` : '';
+                    const pcText = i.quantityPc ? `${i.quantityPc} pc` : '';
+                    const quantityText = [kgText, pcText].filter(Boolean).join(' / ') || 
+                                        `${i.quantity} ${i.quantityUnit || 'pieces'}`;
+                    return {date: i.date, type: 'Inventory', desc: `Added ${quantityText} ${i.species}`};
+                }),
+                ...data.investments.map(inv => ({date: inv.date, type: 'Investment', desc: `Investment - ৳${inv.totalAmount}`})),
+                ...data.sales.map(s => ({date: s.date, type: 'Sale', desc: `Sold to ${s.customer} - ৳${s.total}`})),
+                ...data.health.map(h => ({date: h.date, type: 'Health', desc: `${h.type} - ${h.pond}`}))
+            ].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 10);
+
+            let activityHTML = '<table class="data-table"><thead><tr><th>Date</th><th>Type</th><th>Description</th></tr></thead><tbody>';
+            allActivities.forEach(a => {
+                activityHTML += `<tr><td>${a.date}</td><td>${a.type}</td><td>${a.desc}</td></tr>`;
+            });
+            activityHTML += '</tbody></table>';
+            document.getElementById('recentActivity').innerHTML = activityHTML || '<p>No recent activity</p>';
+        }
+
+        // Dashboard Charts
+        let liveDeadFishChart, salesExpensesChart, inventoryChart, investmentChart, expenseCategoryChart, financialOverviewChart;
+
+        function updateDashboardCharts() {
+            // Live vs Dead Fish Chart
+            const totalFishPc = data.inventory.reduce((sum, item) => {
+                if (item.quantityPc) return sum + item.quantityPc;
+                if (item.quantityUnit === 'pieces') return sum + (item.quantity || 0);
+                return sum;
+            }, 0);
+            
+            const totalDeadFish = data.mortality.reduce((sum, m) => sum + (m.count || 0), 0);
+            const liveFish = totalFishPc - totalDeadFish;
+            
+            if (liveDeadFishChart) liveDeadFishChart.destroy();
+            liveDeadFishChart = new Chart(document.getElementById('liveDeadFishChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Live Fish', 'Dead Fish'],
+                    datasets: [{
+                        data: [liveFish > 0 ? liveFish : 0, totalDeadFish],
+                        backgroundColor: ['#10b981', '#ef4444']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    aspectRatio: 2,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    const total = totalFishPc;
+                                    const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                                    return label + ': ' + value + ' (' + percentage + '%)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Sales vs Expenses Chart
+            const salesByMonth = {};
+            const expensesByMonth = {};
+            
+            data.sales.forEach(sale => {
+                const month = sale.date.substring(0, 7);
+                salesByMonth[month] = (salesByMonth[month] || 0) + sale.total;
+            });
+            
+            data.expenses.forEach(exp => {
+                const month = exp.date.substring(0, 7);
+                expensesByMonth[month] = (expensesByMonth[month] || 0) + exp.amount;
+            });
+            
+            const last6Months = [...new Set([...Object.keys(salesByMonth), ...Object.keys(expensesByMonth)])].sort().slice(-6);
+            
+            if (salesExpensesChart) salesExpensesChart.destroy();
+            salesExpensesChart = new Chart(document.getElementById('salesExpensesChart'), {
+                type: 'line',
+                data: {
+                    labels: last6Months,
+                    datasets: [{
+                        label: 'Sales',
+                        data: last6Months.map(m => salesByMonth[m] || 0),
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.4
+                    }, {
+                        label: 'Expenses',
+                        data: last6Months.map(m => expensesByMonth[m] || 0),
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    aspectRatio: 2
+                }
+            });
+            
+            // Fish Inventory Chart
+            const speciesData = {};
+            data.inventory.forEach(item => {
+                const kg = item.quantityKg || 0;
+                speciesData[item.species] = (speciesData[item.species] || 0) + kg;
+            });
+            
+            if (inventoryChart) inventoryChart.destroy();
+            if (Object.keys(speciesData).length > 0) {
+                inventoryChart = new Chart(document.getElementById('inventoryChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(speciesData),
+                        datasets: [{
+                            data: Object.values(speciesData),
+                            backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        aspectRatio: 2
+                    }
+                });
+            }
+            
+            // Investment Distribution Chart
+            const investorTotals = {};
+            data.investors.forEach(investor => {
+                let total = 0;
+                data.investments.forEach(inv => {
+                    total += inv.amounts[investor.id] || 0;
+                });
+                if (total > 0) investorTotals[investor.name] = total;
+            });
+            
+            if (investmentChart) investmentChart.destroy();
+            if (Object.keys(investorTotals).length > 0) {
+                investmentChart = new Chart(document.getElementById('investmentChart'), {
+                    type: 'pie',
+                    data: {
+                        labels: Object.keys(investorTotals),
+                        datasets: [{
+                            data: Object.values(investorTotals),
+                            backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        aspectRatio: 2
+                    }
+                });
+            }
+            
+            // Expense Category Chart
+            const categoryTotals = {};
+            data.expenses.forEach(exp => {
+                categoryTotals[exp.category] = (categoryTotals[exp.category] || 0) + exp.amount;
+            });
+            
+            if (expenseCategoryChart) expenseCategoryChart.destroy();
+            if (Object.keys(categoryTotals).length > 0) {
+                expenseCategoryChart = new Chart(document.getElementById('expenseCategoryChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(categoryTotals),
+                        datasets: [{
+                            label: 'Amount (BDT)',
+                            data: Object.values(categoryTotals),
+                            backgroundColor: '#3b82f6'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        aspectRatio: 2,
+                        indexAxis: 'y'
+                    }
+                });
+            }
+            
+            // Financial Overview Chart
+            const months = last6Months;
+            const revenue = months.map(m => salesByMonth[m] || 0);
+            const expenses = months.map(m => expensesByMonth[m] || 0);
+            const profit = months.map((m, i) => revenue[i] - expenses[i]);
+            
+            if (financialOverviewChart) financialOverviewChart.destroy();
+            financialOverviewChart = new Chart(document.getElementById('financialOverviewChart'), {
+                type: 'bar',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Revenue',
+                        data: revenue,
+                        backgroundColor: '#10b981'
+                    }, {
+                        label: 'Expenses',
+                        data: expenses,
+                        backgroundColor: '#ef4444'
+                    }, {
+                        label: 'Profit',
+                        data: profit,
+                        backgroundColor: '#3b82f6'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    aspectRatio: 3
+                }
+            });
+        }
+
+        function updateReports() {
+            // Financial summary
+            const totalRevenue = data.sales.reduce((sum, item) => sum + item.total, 0);
+            const mortalityCost = data.mortality.reduce((sum, item) => sum + (item.cost || 0), 0);
+            const totalExpenses = 
+                data.inventory.reduce((sum, item) => sum + (item.price || 0), 0) +
+                data.feeding.reduce((sum, item) => sum + (item.cost || 0), 0) +
+                data.health.reduce((sum, item) => sum + (item.cost || 0), 0) +
+                data.equipment.reduce((sum, item) => sum + (item.cost || 0), 0) +
+                data.expenses.reduce((sum, item) => sum + item.amount, 0) -
+                mortalityCost; // Subtract mortality cost
+            const profit = totalRevenue - totalExpenses;
+
+            document.getElementById('financialSummary').innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h4>Total Revenue</h4>
+                        <div class="value">৳${totalRevenue.toFixed(2)}</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Total Expenses</h4>
+                        <div class="value">৳${totalExpenses.toFixed(2)}</div>
+                    </div>
+                    <div class="stat-card" style="background: ${profit >= 0 ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)' : 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)'}">
+                        <h4>Net Profit</h4>
+                        <div class="value">৳${profit.toFixed(2)}</div>
+                    </div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <h4>Expense Breakdown:</h4>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="padding: 8px; background: #f9fafb; margin: 5px 0; border-radius: 5px;">Fish Purchase: ৳${data.inventory.reduce((sum, item) => sum + (item.price || 0), 0).toFixed(2)}</li>
+                        <li style="padding: 8px; background: #f9fafb; margin: 5px 0; border-radius: 5px;">Feed Cost: ৳${data.feeding.reduce((sum, item) => sum + (item.cost || 0), 0).toFixed(2)}</li>
+                        <li style="padding: 8px; background: #f9fafb; margin: 5px 0; border-radius: 5px;">Health/Treatment: ৳${data.health.reduce((sum, item) => sum + (item.cost || 0), 0).toFixed(2)}</li>
+                        <li style="padding: 8px; background: #ffebe9; margin: 5px 0; border-radius: 5px; color: #dc2626;">Mortality Cost (Recovery): -৳${mortalityCost.toFixed(2)}</li>
+                        <li style="padding: 8px; background: #f9fafb; margin: 5px 0; border-radius: 5px;">Equipment: ৳${data.equipment.reduce((sum, item) => sum + (item.cost || 0), 0).toFixed(2)}</li>
+                        <li style="padding: 8px; background: #f9fafb; margin: 5px 0; border-radius: 5px;">Current Expenses: ৳${data.expenses.reduce((sum, item) => sum + item.amount, 0).toFixed(2)}</li>
+                    </ul>
+                </div>
+            `;
+
+            // Inventory summary by species
+            const speciesSummary = {};
+            data.inventory.forEach(item => {
+                if (!speciesSummary[item.species]) {
+                    speciesSummary[item.species] = 0;
+                }
+                speciesSummary[item.species] += item.quantity;
+            });
+
+            let invSummaryHTML = '<table class="data-table"><thead><tr><th>Species</th><th>Total Count</th></tr></thead><tbody>';
+            for (const [species, count] of Object.entries(speciesSummary)) {
+                invSummaryHTML += `<tr><td>${species}</td><td>${count}</td></tr>`;
+            }
+            invSummaryHTML += '</tbody></table>';
+            document.getElementById('inventorySummary').innerHTML = invSummaryHTML || '<p>No inventory data</p>';
+        }
+
+        // Search/filter function
+        function filterTable(tableId, searchId) {
+            const input = document.getElementById(searchId);
+            const filter = input.value.toUpperCase();
+            const table = document.getElementById(tableId);
+            const tr = table.getElementsByTagName('tr');
+
+            for (let i = 1; i < tr.length; i++) {
+                let found = false;
+                const td = tr[i].getElementsByTagName('td');
+                for (let j = 0; j < td.length; j++) {
+                    if (td[j]) {
+                        const txtValue = td[j].textContent || td[j].innerText;
+                        if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+                tr[i].style.display = found ? '' : 'none';
+            }
+        }
+
+        // Export data
+        function exportAllData() {
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `fish_farm_backup_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            showAlert('Data exported successfully!', 'success');
+        }
+
+        // Import data
+        function importData() {
+            const file = document.getElementById('importFile').files[0];
+            if (!file) {
+                showAlert('Please select a file to import', 'danger');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (confirm('This will replace all current data. Continue?')) {
+                        data = imported;
+                        saveData();
+                        showAlert('Data imported successfully!', 'success');
+                    }
+                } catch (error) {
+                    showAlert('Error importing data. Invalid file format.', 'danger');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Show alert
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            document.querySelector('.content').insertBefore(alertDiv, document.querySelector('.content').firstChild);
+            setTimeout(() => alertDiv.remove(), 3000);
+        }
+
+        // Download functions for PDF and Excel export
+        function downloadTableAsPDF(tableId, filename) {
+            const table = document.getElementById(tableId);
+            if (!table || table.querySelector('tbody').children.length === 0) {
+                showAlert('No data to export', 'danger');
+                return;
+            }
+            
+            let html = '<html><head><style>';
+            html += 'body { font-family: Arial; margin: 20px; }';
+            html += 'h2 { color: #1e3a8a; }';
+            html += 'table { border-collapse: collapse; width: 100%; font-size: 11px; margin-top: 20px; }';
+            html += 'th, td { border: 1px solid #000; padding: 6px; text-align: left; }';
+            html += 'th { background-color: #3b82f6; color: white; font-weight: bold; }';
+            html += 'tr:nth-child(even) { background-color: #f2f2f2; }';
+            html += '</style></head><body>';
+            html += '<h2>' + filename + '</h2>';
+            html += '<p><strong>Generated on:</strong> ' + new Date().toLocaleString() + '</p>';
+            
+            const clonedTable = table.cloneNode(true);
+            const rows = Array.from(clonedTable.querySelectorAll('tr'));
+            rows.forEach(row => {
+                const cells = Array.from(row.cells);
+                cells.forEach(cell => {
+                    if (cell.textContent.trim() === 'Actions' || cell.querySelector('.action-buttons')) {
+                        cell.remove();
+                    }
+                });
+            });
+            
+            html += clonedTable.outerHTML;
+            html += '</body></html>';
+            
+            const blob = new Blob([html], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename + '.html';
+            link.click();
+            URL.revokeObjectURL(url);
+            
+            showAlert('File ready! Open it and Print to PDF (Ctrl+P)', 'success');
+        }
+
+        function downloadTableAsExcel(tableId, filename) {
+            const table = document.getElementById(tableId);
+            if (!table || table.querySelector('tbody').children.length === 0) {
+                showAlert('No data to export', 'danger');
+                return;
+            }
+            
+            const clonedTable = table.cloneNode(true);
+            const rows = Array.from(clonedTable.querySelectorAll('tr'));
+            rows.forEach(row => {
+                const cells = Array.from(row.cells);
+                cells.forEach(cell => {
+                    if (cell.textContent.trim() === 'Actions' || cell.querySelector('.action-buttons')) {
+                        cell.remove();
+                    }
+                });
+            });
+            
+            let html = '<html><head><meta charset="utf-8"></head><body>';
+            html += '<table>' + clonedTable.innerHTML + '</table>';
+            html += '</body></html>';
+            
+            const blob = new Blob([html], { type: 'application/vnd.ms-excel' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename + '.xls';
+            link.click();
+            URL.revokeObjectURL(url);
+            
+            showAlert('Excel file downloaded successfully!', 'success');
+        }
+
+        function downloadPondsData() {
+            if (data.ponds.length === 0) {
+                showAlert('No ponds data to export', 'danger');
+                return;
+            }
+            
+            let html = '<html><head><style>';
+            html += 'body { font-family: Arial; margin: 20px; }';
+            html += 'h2 { color: #1e3a8a; }';
+            html += 'table { border-collapse: collapse; width: 100%; font-size: 11px; margin-top: 20px; }';
+            html += 'th, td { border: 1px solid #000; padding: 8px; text-align: left; }';
+            html += 'th { background-color: #3b82f6; color: white; font-weight: bold; }';
+            html += 'tr:nth-child(even) { background-color: #f2f2f2; }';
+            html += '</style></head><body>';
+            html += '<h2>Pond Overview</h2>';
+            html += '<p><strong>Generated on:</strong> ' + new Date().toLocaleString() + '</p>';
+            html += '<table><thead><tr>';
+            html += '<th>Pond Name</th><th>Size (m²)</th><th>Depth (m)</th><th>Species</th><th>Fish Count</th><th>Status</th><th>Notes</th>';
+            html += '</tr></thead><tbody>';
+            
+            data.ponds.forEach(pond => {
+                html += '<tr>';
+                html += '<td>' + pond.name + '</td>';
+                html += '<td>' + (pond.size || '-') + '</td>';
+                html += '<td>' + (pond.depth || '-') + '</td>';
+                html += '<td>' + (pond.species || '-') + '</td>';
+                html += '<td>' + (pond.count || '-') + '</td>';
+                html += '<td>' + pond.status + '</td>';
+                html += '<td>' + (pond.notes || '-') + '</td>';
+                html += '</tr>';
+            });
+            
+            html += '</tbody></table></body></html>';
+            
+            const blob = new Blob([html], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'Ponds_Overview.html';
+            link.click();
+            URL.revokeObjectURL(url);
+            
+            showAlert('File ready! Open it and Print to PDF (Ctrl+P)', 'success');
+        }
+
+        function downloadPondsExcel() {
+            if (data.ponds.length === 0) {
+                showAlert('No ponds data to export', 'danger');
+                return;
+            }
+            
+            let html = '<html><head><meta charset="utf-8"></head><body><table>';
+            html += '<thead><tr>';
+            html += '<th>Pond Name</th><th>Size (m²)</th><th>Depth (m)</th><th>Species</th><th>Fish Count</th><th>Status</th><th>Notes</th>';
+            html += '</tr></thead><tbody>';
+            
+            data.ponds.forEach(pond => {
+                html += '<tr>';
+                html += '<td>' + pond.name + '</td>';
+                html += '<td>' + (pond.size || '') + '</td>';
+                html += '<td>' + (pond.depth || '') + '</td>';
+                html += '<td>' + (pond.species || '') + '</td>';
+                html += '<td>' + (pond.count || '') + '</td>';
+                html += '<td>' + pond.status + '</td>';
+                html += '<td>' + (pond.notes || '') + '</td>';
+                html += '</tr>';
+            });
+            
+            html += '</tbody></table></body></html>';
+            
+            const blob = new Blob([html], { type: 'application/vnd.ms-excel' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'Ponds_Overview.xls';
+            link.click();
+            URL.revokeObjectURL(url);
+            
+            showAlert('Excel file downloaded successfully!', 'success');
+        }
+
+        // Export all data to JSON file
+        function exportAllData() {
+            const exportData = {
+                exportDate: new Date().toISOString(),
+                version: '1.0',
+                data: data
+            };
+            const json = JSON.stringify(exportData, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const filename = 'fishfarm_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+            link.href = url;
+            link.download = filename;
+            link.click();
+            URL.revokeObjectURL(url);
+            showAlert('Data exported successfully! Save this file safely.', 'success');
+        }
+
+        // Import data from JSON file
+        function importAllData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+
+                    // Support both direct data and wrapped export format
+                    const importedData = imported.data || imported;
+
+                    // Validate it looks like fish farm data
+                    if (typeof importedData !== 'object' || Array.isArray(importedData)) {
+                        showAlert('Invalid file. Please select a valid Fish Farm backup file.', 'danger');
+                        return;
+                    }
+
+                    if (!confirm('This will replace ALL current data with the imported data. Are you sure?')) {
+                        event.target.value = '';
+                        return;
+                    }
+
+                    // Merge with defaults to ensure all arrays exist
+                    data = {
+                        lease:             importedData.lease             || [],
+                        inventory:         importedData.inventory         || [],
+                        feeding:           importedData.feeding           || [],
+                        water:             importedData.water             || [],
+                        ponds:             importedData.ponds             || [],
+                        health:            importedData.health            || [],
+                        mortality:         importedData.mortality         || [],
+                        expenseCategories: importedData.expenseCategories || [],
+                        expenses:          importedData.expenses          || [],
+                        investors:         importedData.investors         || [],
+                        investments:       importedData.investments       || [],
+                        cashTransactions:  importedData.cashTransactions  || [],
+                        sales:             importedData.sales             || [],
+                        equipment:         importedData.equipment         || []
+                    };
+
+                    saveData();
+                    showAlert('Data imported successfully! All your records are restored.', 'success');
+                } catch (err) {
+                    showAlert('Failed to import. The file may be corrupted or invalid.', 'danger');
+                }
+                event.target.value = ''; // Reset file input
+            };
+            reader.readAsText(file);
+        }
+
+        // Initialize
+        window.addEventListener('load', function() {
+            loadData();
+            setDefaultDates();
+            // Set current month for expense view
+            const today = new Date();
+            const currentMonth = today.toISOString().slice(0, 7);
+            document.getElementById('expense_view_month').value = currentMonth;
+            updateExpenseView();
+            updateInvestorUI();
+            // Initialize dashboard charts
+            setTimeout(updateDashboardCharts, 500);
+        });
+    </script>
+</body>
+</html>

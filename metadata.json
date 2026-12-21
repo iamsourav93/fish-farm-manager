@@ -1,0 +1,6 @@
+{
+  "name": "Fish Farm Manager",
+  "description": "Offline fish farm management system for tracking ponds, inventory, feeding, water quality, health, mortality, leases, expenses, investments, accounts, sales, equipment, and reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
