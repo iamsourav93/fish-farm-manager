@@ -155,6 +155,10 @@ export default function App() {
   );
 
   const pondNames = data.ponds.map((p) => p.name.trim()).filter(Boolean);
+  const currentDateLabel = new Date().toLocaleDateString(
+    lang === 'bn' ? 'bn-BD' : 'en-US',
+    { day: 'numeric', month: 'long', year: 'numeric' }
+  );
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -178,9 +182,16 @@ export default function App() {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <h1 className="truncate text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">
-              {t.titles[activeTab]}
-            </h1>
+            <div className="min-w-0">
+              <h1 className="truncate text-lg font-semibold leading-tight tracking-tight text-slate-900 sm:text-xl">
+                {t.titles[activeTab]}
+              </h1>
+              {activeTab === 'dashboard' && (
+                <p className="mt-0.5 text-xs font-medium leading-tight text-slate-500 tabular-nums">
+                  {currentDateLabel}
+                </p>
+              )}
+            </div>
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
