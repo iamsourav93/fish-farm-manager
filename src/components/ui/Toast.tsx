@@ -1,5 +1,6 @@
 import { CheckCircle2, AlertCircle, X } from 'lucide-react';
 import type { ToastMessage } from '../../types/farm';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 interface ToastProps {
   toast: ToastMessage | null;
@@ -7,6 +8,7 @@ interface ToastProps {
 }
 
 export function Toast({ toast, onDismiss }: ToastProps) {
+  const { t } = useLanguage();
   if (!toast) return null;
 
   const isSuccess = toast.type === 'success';
@@ -29,7 +31,7 @@ export function Toast({ toast, onDismiss }: ToastProps) {
       <button
         type="button"
         onClick={onDismiss}
-        aria-label="Dismiss notification"
+        aria-label={t.common.dismissNotification}
         className="rounded p-0.5 text-current opacity-70 transition-opacity hover:opacity-100"
       >
         <X className="h-4 w-4" />

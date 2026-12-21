@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 interface ModalProps {
   open: boolean;
@@ -18,6 +19,8 @@ export function Modal({
   footer,
   maxWidthClass = 'max-w-xl',
 }: ModalProps) {
+  const { t } = useLanguage();
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -49,7 +52,7 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close modal"
+            aria-label={t.common.closeModal}
             className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
           >
             <X className="h-5 w-5" />
@@ -80,11 +83,12 @@ export function ConfirmModal({
   open,
   title,
   message,
-  confirmLabel = 'Confirm',
+  confirmLabel,
   danger = true,
   onConfirm,
   onCancel,
 }: ConfirmModalProps) {
+  const { t } = useLanguage();
   return (
     <Modal
       open={open}
@@ -98,7 +102,7 @@ export function ConfirmModal({
             onClick={onCancel}
             className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
           >
-            Cancel
+            {t.common.cancel}
           </button>
           <button
             type="button"
@@ -109,7 +113,7 @@ export function ConfirmModal({
                 : 'bg-sky-600 hover:bg-sky-700'
             }`}
           >
-            {confirmLabel}
+            {confirmLabel ?? t.common.confirm}
           </button>
         </>
       }

@@ -3,6 +3,7 @@ export type TabId =
   | 'lease'
   | 'inventory'
   | 'feeding'
+  | 'growth'
   | 'water'
   | 'ponds'
   | 'health'
@@ -31,6 +32,7 @@ export interface LeaseRecord {
   pondArea: string;
   contractPeriod: string;
   cost: number;
+  paidAmount?: number;
   paymentStatus: PaymentStatus;
   leasorNames: string[];
   leaseeNames: string[];
@@ -43,6 +45,7 @@ export interface LeaseRecord {
 export interface InventoryRecord {
   id: number;
   date: string;
+  pond?: string;
   species: string;
   quantityKg: number;
   quantityPc: number;
@@ -62,6 +65,27 @@ export interface FeedingRecord {
   amount: number;
   cost: number | null;
   time: string;
+  notes: string;
+}
+
+export interface FeedStockPurchaseRecord {
+  id: number;
+  date: string;
+  feedType: string;
+  quantityKg: number;
+  cost: number;
+  supplier: string;
+  notes: string;
+}
+
+export interface GrowthSampleRecord {
+  id: number;
+  date: string;
+  pond: string;
+  species: string;
+  sampleCount: number;
+  avgWeightGrams: number;
+  totalFishCount: number | null;
   notes: string;
 }
 
@@ -105,6 +129,7 @@ export interface HealthRecord {
 export interface MortalityRecord {
   id: number;
   date: string;
+  pond?: string;
   count: number;
   weight: number;
   species: string;
@@ -135,6 +160,17 @@ export interface InvestmentRecord {
   remarks: string;
 }
 
+export interface ProfitPayoutRecord {
+  id: number;
+  date: string;
+  investorId: number;
+  investorName: string;
+  amount: number;
+  paymentMethod: PaymentMethod;
+  period: string;
+  notes: string;
+}
+
 export interface CashTransaction {
   id: number;
   date: string;
@@ -149,6 +185,7 @@ export interface CashTransaction {
 export interface SaleRecord {
   id: number;
   date: string;
+  pond?: string;
   customer: string;
   contact: string;
   species: string;
@@ -156,6 +193,7 @@ export interface SaleRecord {
   unit: SaleUnit;
   price: number;
   total: number;
+  paidAmount?: number;
   payment: PaymentStatus;
   notes: string;
 }
@@ -175,6 +213,9 @@ export interface FarmData {
   lease: LeaseRecord[];
   inventory: InventoryRecord[];
   feeding: FeedingRecord[];
+  feedPurchases: FeedStockPurchaseRecord[];
+  feedLowStockThresholdKg: number;
+  growthSamples: GrowthSampleRecord[];
   water: WaterQualityRecord[];
   ponds: PondRecord[];
   health: HealthRecord[];
@@ -183,6 +224,7 @@ export interface FarmData {
   expenses: ExpenseRecord[];
   investors: Investor[];
   investments: InvestmentRecord[];
+  profitPayouts: ProfitPayoutRecord[];
   cashTransactions: CashTransaction[];
   sales: SaleRecord[];
   equipment: EquipmentRecord[];
@@ -199,6 +241,7 @@ export const TAB_TITLES: Record<TabId, string> = {
   lease: 'Lease Management',
   inventory: 'Fish Inventory',
   feeding: 'Feeding Records',
+  growth: 'Growth & FCR',
   water: 'Water Quality',
   ponds: 'Pond Management',
   health: 'Health & Disease',
@@ -215,6 +258,9 @@ export const createEmptyFarmData = (): FarmData => ({
   lease: [],
   inventory: [],
   feeding: [],
+  feedPurchases: [],
+  feedLowStockThresholdKg: 50,
+  growthSamples: [],
   water: [],
   ponds: [],
   health: [],
@@ -223,6 +269,7 @@ export const createEmptyFarmData = (): FarmData => ({
   expenses: [],
   investors: [],
   investments: [],
+  profitPayouts: [],
   cashTransactions: [],
   sales: [],
   equipment: [],

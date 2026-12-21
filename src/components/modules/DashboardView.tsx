@@ -1,4 +1,5 @@
-import type { FarmData } from '../../types/farm';
+import type { FarmData, TabId } from '../../types/farm';
+import { useLanguage } from '../../i18n/LanguageContext';
 import {
   formatBDT,
   getFinancialSummary,
@@ -6,49 +7,58 @@ import {
   getRecentActivities,
 } from '../../utils/calculations';
 import { FarmCharts } from '../charts/FarmCharts';
+import { ReminderBanner } from '../ui/ReminderBanner';
 import { StatCard } from '../ui/StatCard';
 import { SectionPanel } from '../ui/FormPrimitives';
 
 interface DashboardViewProps {
   data: FarmData;
+  onNavigateTab?: (tab: TabId) => void;
 }
 
-export function DashboardView({ data }: DashboardViewProps) {
+export function DashboardView({ data, onNavigateTab }: DashboardViewProps) {
+  const { t, tStatus } = useLanguage();
   const inventory = getInventoryTotals(data);
   const finance = getFinancialSummary(data);
   const activities = getRecentActivities(data, 10);
 
   return (
     <div className="space-y-6">
+      <ReminderBanner data={data} onNavigateTab={onNavigateTab} />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
-          label="Total Stock Fish (Pieces)"
+          label={t.dashboard.stockPieces}
           value={inventory.liveFishPieces.toFixed(0)}
-          subtext={`Initial: ${inventory.totalFishPieces.toFixed(0)} · Dead: ${inventory.totalDeadCount}`}
+          subtext={t.dashboard.initialDeadSub(
+            inventory.totalFishPieces.toFixed(0),
+            String(inventory.totalDeadCount)
+          )}
         />
         <StatCard
-          label="Total Stock Fish (kg)"
-          value={`${inventory.liveFishKg.toFixed(2)} kg`}
-          subtext={`Initial: ${inventory.totalFishKg.toFixed(2)} kg · Dead: ${inventory.totalDeadWeight.toFixed(2)} kg`}
+          label={t.dashboard.stockKg}
+          value={`${inventory.liveFishKg.toFixed(2)} ${tStatus('kg')}`}
+          subtext={t.dashboard.initialDeadSub(
+            `${inventory.totalFishKg.toFixed(2)} ${tStatus('kg')}`,
+            `${inventory.totalDeadWeight.toFixed(2)} ${tStatus('kg')}`
+          )}
         />
-        <StatCard label="Total Lease Cost" value={formatBDT(finance.leaseCost)} />
+        <StatCard label={t.dashboard.totalLeaseCost} value={formatBDT(finance.leaseCost)} />
         <StatCard
-          label="Total Investment"
+          label={t.dashboard.totalInvestment}
           value={formatBDT(finance.investmentReceived)}
-          tone="default"
         />
         <StatCard
-          label="Total Sales"
+          label={t.dashboard.totalSales}
           value={formatBDT(finance.salesIncome)}
           tone="positive"
         />
         <StatCard
-          label="Total Expenses"
+          label={t.dashboard.totalExpenses}
           value={formatBDT(finance.totalOperatingExpenses)}
           tone="negative"
           subtext={
             finance.mortalityCost > 0
-              ? `Includes -${formatBDT(finance.mortalityCost)} mortality recovery`
+              ? t.dashboard.mortalityRecoverySub(formatBDT(finance.mortalityCost))
               : undefined
           }
         />
@@ -56,19 +66,22 @@ export function DashboardView({ data }: DashboardViewProps) {
 
       <FarmCharts data={data} />
 
-      <SectionPanel title="Recent Activity" description="Latest 10 records across leases, inventory, investments, sales, and health">
+      <SectionPanel
+        title={t.dashboard.recentActivity}
+        description={t.dashboard.recentActivityDesc}
+      >
         {activities.length === 0 ? (
           <p className="py-8 text-center text-sm text-slate-500">
-            No recent activity yet. Add records in any module to populate this feed.
+            {t.dashboard.noRecentActivity}
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
-                  <th className="py-2.5 pr-4">Date</th>
-                  <th className="py-2.5 pr-4">Module</th>
-                  <th className="py-2.5">Description</th>
+                  <th className="py-2.5 pr-4">{t.common.date}</th>
+                  <th className="py-2.5 pr-4">{t.dashboard.colModule}</th>
+                  <th className="py-2.5">{t.dashboard.colDescription}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -78,7 +91,7 @@ export function DashboardView({ data }: DashboardViewProps) {
                       {act.date || '-'}
                     </td>
                     <td className="py-2.5 pr-4 text-xs font-medium text-slate-700 whitespace-nowrap">
-                      {act.type}
+                      {tStatus(act.type)}
                     </td>
                     <td className="py-2.5 text-slate-700">{act.desc}</td>
                   </tr>

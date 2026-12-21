@@ -44,6 +44,12 @@ export function normalizeFarmData(raw: unknown): FarmData {
     pondArea: String(item.pondArea ?? ''),
     contractPeriod: String(item.contractPeriod ?? ''),
     cost: toFiniteNumber(item.cost, 0),
+    paidAmount:
+      item.paidAmount !== undefined && Number.isFinite(Number(item.paidAmount))
+        ? Math.max(0, Math.min(toFiniteNumber(item.cost, 0), toFiniteNumber(item.paidAmount, 0)))
+        : item.paymentStatus === 'Pending' || item.paymentStatus === 'Partial'
+          ? 0
+          : toFiniteNumber(item.cost, 0),
     paymentStatus:
       item.paymentStatus === 'Pending' || item.paymentStatus === 'Partial'
         ? item.paymentStatus
@@ -80,6 +86,7 @@ export function normalizeFarmData(raw: unknown): FarmData {
       return {
         id: typeof item.id === 'number' ? item.id : Date.now() + idx,
         date: String(item.date ?? ''),
+        pond: item.pond ? String(item.pond).trim() : '',
         species: String(item.species ?? ''),
         quantityKg,
         quantityPc,
@@ -129,6 +136,31 @@ export function normalizeFarmData(raw: unknown): FarmData {
       time: String(item.time ?? ''),
       notes: String(item.notes ?? ''),
     })),
+    feedPurchases: safeArray<Record<string, unknown>>(input.feedPurchases).map((item, idx) => ({
+      id: typeof item.id === 'number' ? item.id : Date.now() + 3300 + idx,
+      date: String(item.date ?? ''),
+      feedType: String(item.feedType ?? ''),
+      quantityKg: toFiniteNumber(item.quantityKg, 0),
+      cost: toFiniteNumber(item.cost, 0),
+      supplier: String(item.supplier ?? ''),
+      notes: String(item.notes ?? ''),
+    })),
+    feedLowStockThresholdKg:
+      typeof input.feedLowStockThresholdKg === 'number' &&
+      Number.isFinite(input.feedLowStockThresholdKg) &&
+      input.feedLowStockThresholdKg >= 0
+        ? input.feedLowStockThresholdKg
+        : 50,
+    growthSamples: safeArray<Record<string, unknown>>(input.growthSamples).map((item, idx) => ({
+      id: typeof item.id === 'number' ? item.id : Date.now() + 3600 + idx,
+      date: String(item.date ?? ''),
+      pond: String(item.pond ?? ''),
+      species: String(item.species ?? ''),
+      sampleCount: toFiniteNumber(item.sampleCount, 0),
+      avgWeightGrams: toFiniteNumber(item.avgWeightGrams, 0),
+      totalFishCount: toNullableNumber(item.totalFishCount),
+      notes: String(item.notes ?? ''),
+    })),
     water: safeArray<Record<string, unknown>>(input.water).map((item, idx) => ({
       id: typeof item.id === 'number' ? item.id : Date.now() + 4000 + idx,
       date: String(item.date ?? ''),
@@ -160,6 +192,7 @@ export function normalizeFarmData(raw: unknown): FarmData {
     mortality: safeArray<Record<string, unknown>>(input.mortality).map((item, idx) => ({
       id: typeof item.id === 'number' ? item.id : Date.now() + 6000 + idx,
       date: String(item.date ?? ''),
+      pond: item.pond ? String(item.pond).trim() : '',
       count: toFiniteNumber(item.count, 0),
       weight: toFiniteNumber(item.weight, 0),
       species: String(item.species ?? ''),
@@ -191,6 +224,21 @@ export function normalizeFarmData(raw: unknown): FarmData {
         remarks: String(item.remarks ?? ''),
       };
     }),
+    profitPayouts: safeArray<Record<string, unknown>>(input.profitPayouts).map((item, idx) => ({
+      id: typeof item.id === 'number' ? item.id : Date.now() + 8500 + idx,
+      date: String(item.date ?? ''),
+      investorId: toFiniteNumber(item.investorId, 0),
+      investorName: String(item.investorName ?? ''),
+      amount: toFiniteNumber(item.amount, 0),
+      paymentMethod:
+        item.paymentMethod === 'Bank Transfer' ||
+        item.paymentMethod === 'Mobile Banking' ||
+        item.paymentMethod === 'Check'
+          ? item.paymentMethod
+          : 'Cash',
+      period: String(item.period ?? ''),
+      notes: String(item.notes ?? ''),
+    })),
     cashTransactions: safeArray<Record<string, unknown>>(input.cashTransactions).map((item, idx) => ({
       id: typeof item.id === 'number' ? item.id : Date.now() + 9000 + idx,
       date: String(item.date ?? ''),
@@ -206,20 +254,32 @@ export function normalizeFarmData(raw: unknown): FarmData {
           : 'Cash',
       description: String(item.description ?? ''),
     })),
-    sales: safeArray<Record<string, unknown>>(input.sales).map((item, idx) => ({
-      id: typeof item.id === 'number' ? item.id : Date.now() + 10000 + idx,
-      date: String(item.date ?? ''),
-      customer: String(item.customer ?? ''),
-      contact: String(item.contact ?? ''),
-      species: String(item.species ?? ''),
-      quantity: toFiniteNumber(item.quantity, 0),
-      unit: item.unit === 'count' ? 'count' : 'kg',
-      price: toFiniteNumber(item.price, 0),
-      total: toFiniteNumber(item.total, 0),
-      payment:
-        item.payment === 'Pending' || item.payment === 'Partial' ? item.payment : 'Paid',
-      notes: String(item.notes ?? ''),
-    })),
+    sales: safeArray<Record<string, unknown>>(input.sales).map((item, idx) => {
+      const total = toFiniteNumber(item.total, 0);
+      const payment: 'Paid' | 'Pending' | 'Partial' =
+        item.payment === 'Pending' || item.payment === 'Partial' ? item.payment : 'Paid';
+      const paidAmount =
+        item.paidAmount !== undefined && Number.isFinite(Number(item.paidAmount))
+          ? Math.max(0, Math.min(total, toFiniteNumber(item.paidAmount, 0)))
+          : payment === 'Pending' || payment === 'Partial'
+            ? 0
+            : total;
+      return {
+        id: typeof item.id === 'number' ? item.id : Date.now() + 10000 + idx,
+        date: String(item.date ?? ''),
+        pond: item.pond ? String(item.pond).trim() : '',
+        customer: String(item.customer ?? ''),
+        contact: String(item.contact ?? ''),
+        species: String(item.species ?? ''),
+        quantity: toFiniteNumber(item.quantity, 0),
+        unit: item.unit === 'count' ? 'count' : 'kg',
+        price: toFiniteNumber(item.price, 0),
+        total,
+        paidAmount,
+        payment,
+        notes: String(item.notes ?? ''),
+      };
+    }),
     equipment: safeArray<Record<string, unknown>>(input.equipment).map((item, idx) => ({
       id: typeof item.id === 'number' ? item.id : Date.now() + 11000 + idx,
       date: String(item.date ?? ''),

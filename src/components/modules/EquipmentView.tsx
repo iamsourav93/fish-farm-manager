@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { EquipmentAction, EquipmentRecord, EquipmentType } from '../../types/farm';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { formatBDT } from '../../utils/calculations';
 import { exportRowsAsExcel, exportRowsAsPrintableHTML } from '../../utils/export';
 import { getTodayISO } from '../../utils/storage';
@@ -23,6 +24,7 @@ interface EquipmentViewProps {
 }
 
 export function EquipmentView({ records, onAdd, onUpdate, onDelete, onNotify }: EquipmentViewProps) {
+  const { t, tStatus } = useLanguage();
   const [date, setDate] = useState(getTodayISO());
   const [name, setName] = useState('');
   const [type, setType] = useState<EquipmentType>('Aerator');
@@ -39,10 +41,7 @@ export function EquipmentView({ records, onAdd, onUpdate, onDelete, onNotify }: 
       .sort((a, b) => a.date.localeCompare(b.date))
       .filter((r) => {
         if (!q) return true;
-        return [r.date, r.name, r.type, r.action, r.location, r.notes]
-          .join(' ')
-          .toLowerCase()
-          .includes(q);
+        return [r.date, r.name, r.type, r.action, r.location, r.notes].join(' ').toLowerCase().includes(q);
       });
   }, [records, search]);
 
@@ -65,36 +64,36 @@ export function EquipmentView({ records, onAdd, onUpdate, onDelete, onNotify }: 
     setCost('');
     setLocation('');
     setNotes('');
-    onNotify('Equipment record added successfully.');
+    onNotify(t.toasts.equipmentAdded);
   };
 
   const editFields: EditFieldConfig[] = editing
     ? [
-        { label: 'Date', name: 'date', type: 'date', value: editing.date },
-        { label: 'Equipment Name', name: 'name', type: 'text', value: editing.name },
+        { label: t.common.date, name: 'date', type: 'date', value: editing.date },
+        { label: t.equipment.name, name: 'name', type: 'text', value: editing.name },
         {
-          label: 'Type',
+          label: t.equipment.type,
           name: 'type',
           type: 'select',
           value: editing.type,
           options: ['Aerator', 'Pump', 'Filter', 'Feeder', 'Net', 'Other'],
         },
         {
-          label: 'Action',
+          label: t.equipment.action,
           name: 'action',
           type: 'select',
           value: editing.action,
           options: ['Purchase', 'Maintenance', 'Repair', 'Replacement'],
         },
-        { label: 'Cost (BDT)', name: 'cost', type: 'number', value: editing.cost ?? '' },
-        { label: 'Location / Pond', name: 'location', type: 'text', value: editing.location },
-        { label: 'Notes', name: 'notes', type: 'textarea', value: editing.notes },
+        { label: t.common.costBdt, name: 'cost', type: 'number', value: editing.cost ?? '' },
+        { label: t.equipment.location, name: 'location', type: 'text', value: editing.location },
+        { label: t.common.notes, name: 'notes', type: 'textarea', value: editing.notes },
       ]
     : [];
 
   const handleExport = (format: 'pdf' | 'excel') => {
     if (records.length === 0) {
-      onNotify('No equipment records to export.', 'danger');
+      onNotify(t.toasts.noDataExport, 'danger');
       return;
     }
     const headers = ['Date', 'Equipment', 'Type', 'Action', 'Cost (BDT)', 'Location', 'Notes'];
@@ -109,74 +108,68 @@ export function EquipmentView({ records, onAdd, onUpdate, onDelete, onNotify }: 
     ]);
     if (format === 'pdf') {
       exportRowsAsPrintableHTML('Equipment_Records', headers, rows);
-      onNotify('File ready. Open it and print to PDF (Ctrl+P).');
+      onNotify(t.toasts.pdfReady);
     } else {
       exportRowsAsExcel('Equipment_Records', headers, rows);
-      onNotify('Excel file downloaded successfully.');
+      onNotify(t.toasts.excelReady);
     }
   };
 
   return (
     <div className="space-y-6">
-      <SectionPanel title="Add Equipment / Maintenance">
+      <SectionPanel title={t.equipment.addTitle}>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
-              <label className={fieldLabelClass}>Date</label>
+              <label className={fieldLabelClass}>{t.common.date}</label>
               <input type="date" required className={fieldInputClass} value={date} onChange={(e) => setDate(e.target.value)} />
             </div>
             <div>
-              <label className={fieldLabelClass}>Equipment Name</label>
+              <label className={fieldLabelClass}>{t.equipment.name}</label>
               <input type="text" required className={fieldInputClass} value={name} onChange={(e) => setName(e.target.value)} />
             </div>
             <div>
-              <label className={fieldLabelClass}>Type</label>
+              <label className={fieldLabelClass}>{t.equipment.type}</label>
               <select className={fieldInputClass} value={type} onChange={(e) => setType(e.target.value as EquipmentType)}>
-                <option value="Aerator">Aerator</option>
-                <option value="Pump">Pump</option>
-                <option value="Filter">Filter</option>
-                <option value="Feeder">Feeder</option>
-                <option value="Net">Net</option>
-                <option value="Other">Other</option>
+                <option value="Aerator">{tStatus('Aerator')}</option>
+                <option value="Pump">{tStatus('Pump')}</option>
+                <option value="Filter">{tStatus('Filter')}</option>
+                <option value="Feeder">{tStatus('Feeder')}</option>
+                <option value="Net">{tStatus('Net')}</option>
+                <option value="Other">{tStatus('Other')}</option>
               </select>
             </div>
             <div>
-              <label className={fieldLabelClass}>Action</label>
+              <label className={fieldLabelClass}>{t.equipment.action}</label>
               <select className={fieldInputClass} value={action} onChange={(e) => setAction(e.target.value as EquipmentAction)}>
-                <option value="Purchase">Purchase</option>
-                <option value="Maintenance">Maintenance</option>
-                <option value="Repair">Repair</option>
-                <option value="Replacement">Replacement</option>
+                <option value="Purchase">{tStatus('Purchase')}</option>
+                <option value="Maintenance">{tStatus('Maintenance')}</option>
+                <option value="Repair">{tStatus('Repair')}</option>
+                <option value="Replacement">{tStatus('Replacement')}</option>
               </select>
             </div>
             <div>
-              <label className={fieldLabelClass}>Cost (BDT)</label>
+              <label className={fieldLabelClass}>{t.common.costBdt}</label>
               <input type="number" step="0.01" className={fieldInputClass} value={cost} onChange={(e) => setCost(e.target.value)} />
             </div>
             <div>
-              <label className={fieldLabelClass}>Location / Pond</label>
+              <label className={fieldLabelClass}>{t.equipment.location}</label>
               <input type="text" className={fieldInputClass} value={location} onChange={(e) => setLocation(e.target.value)} />
             </div>
           </div>
           <div>
-            <label className={fieldLabelClass}>Notes</label>
-            <textarea
-              rows={2}
-              className={fieldInputClass}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Details, warranty, supplier info..."
-            />
+            <label className={fieldLabelClass}>{t.common.notes}</label>
+            <textarea rows={2} className={fieldInputClass} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t.equipment.notesPh} />
           </div>
-          <button type="submit" className={primaryBtnClass}>Save Equipment Record</button>
+          <button type="submit" className={primaryBtnClass}>{t.equipment.submit}</button>
         </form>
       </SectionPanel>
 
-      <SectionPanel title="Equipment Records">
+      <SectionPanel title={t.equipment.recordsTitle}>
         <TableToolbar
           searchValue={search}
           onSearchChange={setSearch}
-          searchPlaceholder="Search equipment..."
+          searchPlaceholder={t.equipment.searchPh}
           onExportPDF={() => handleExport('pdf')}
           onExportExcel={() => handleExport('excel')}
         />
@@ -184,20 +177,20 @@ export function EquipmentView({ records, onAdd, onUpdate, onDelete, onNotify }: 
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
-                <th className="px-3 py-2.5 whitespace-nowrap">Date</th>
-                <th className="px-3 py-2.5">Equipment</th>
-                <th className="px-3 py-2.5">Type</th>
-                <th className="px-3 py-2.5">Action</th>
-                <th className="px-3 py-2.5 text-right whitespace-nowrap">Cost</th>
-                <th className="px-3 py-2.5">Location</th>
-                <th className="px-3 py-2.5 text-right">Actions</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">{t.common.date}</th>
+                <th className="px-3 py-2.5">{t.equipment.colEquipment}</th>
+                <th className="px-3 py-2.5">{t.equipment.type}</th>
+                <th className="px-3 py-2.5">{t.equipment.action}</th>
+                <th className="px-3 py-2.5 text-right whitespace-nowrap">{t.equipment.colCost}</th>
+                <th className="px-3 py-2.5">{t.equipment.location}</th>
+                <th className="px-3 py-2.5 text-right">{t.common.actions}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-10 text-center text-sm text-slate-500">
-                    No equipment records yet.
+                    {t.equipment.empty}
                   </td>
                 </tr>
               ) : (
@@ -205,8 +198,8 @@ export function EquipmentView({ records, onAdd, onUpdate, onDelete, onNotify }: 
                   <tr key={item.id} className="hover:bg-slate-50">
                     <td className="px-3 py-2.5 font-mono text-xs tabular-nums whitespace-nowrap">{item.date}</td>
                     <td className="px-3 py-2.5 font-medium text-slate-900">{item.name}</td>
-                    <td className="px-3 py-2.5 text-slate-600">{item.type}</td>
-                    <td className="px-3 py-2.5 text-slate-600">{item.action}</td>
+                    <td className="px-3 py-2.5 text-slate-600">{tStatus(item.type)}</td>
+                    <td className="px-3 py-2.5 text-slate-600">{tStatus(item.action)}</td>
                     <td className="px-3 py-2.5 text-right font-mono text-xs tabular-nums whitespace-nowrap">
                       {item.cost !== null ? formatBDT(item.cost) : '-'}
                     </td>
@@ -214,10 +207,10 @@ export function EquipmentView({ records, onAdd, onUpdate, onDelete, onNotify }: 
                     <td className="px-3 py-2.5 text-right whitespace-nowrap">
                       <div className="inline-flex gap-1.5">
                         <button type="button" onClick={() => setEditing(item)} className={smallEditBtnClass}>
-                          Edit
+                          {t.common.edit}
                         </button>
                         <button type="button" onClick={() => onDelete(item.id)} className={smallDeleteBtnClass}>
-                          Delete
+                          {t.common.delete}
                         </button>
                       </div>
                     </td>
@@ -231,7 +224,7 @@ export function EquipmentView({ records, onAdd, onUpdate, onDelete, onNotify }: 
 
       <EditRecordModal
         open={editing !== null}
-        title="Edit Equipment Record"
+        title={t.equipment.editTitle}
         fields={editFields}
         onClose={() => setEditing(null)}
         onSave={(vals) => {
@@ -247,7 +240,7 @@ export function EquipmentView({ records, onAdd, onUpdate, onDelete, onNotify }: 
             notes: vals.notes.trim(),
           });
           setEditing(null);
-          onNotify('Equipment updated successfully.');
+          onNotify(t.toasts.equipmentUpdated);
         }}
       />
     </div>

@@ -17,6 +17,7 @@ import {
   type ChartConfiguration,
 } from 'chart.js';
 import type { FarmData } from '../../types/farm';
+import { useLanguage } from '../../i18n/LanguageContext';
 import {
   getInventoryTotals,
   getInvestorTotals,
@@ -98,6 +99,7 @@ interface FarmChartsProps {
 }
 
 export function FarmCharts({ data }: FarmChartsProps) {
+  const { t } = useLanguage();
   const { totalFishPieces, totalDeadCount, liveFishPieces } = getInventoryTotals(data);
   const monthly = getMonthlyFinancialSeries(data);
   const { totals: investorTotals } = getInvestorTotals(data);
@@ -107,7 +109,7 @@ export function FarmCharts({ data }: FarmChartsProps) {
       ? {
           type: 'doughnut',
           data: {
-            labels: ['Live Fish', 'Dead Fish'],
+            labels: [t.dashboard.chartLiveFish, t.dashboard.chartDeadFish],
             datasets: [
               {
                 data: [liveFishPieces, totalDeadCount],
@@ -141,7 +143,7 @@ export function FarmCharts({ data }: FarmChartsProps) {
             labels: monthly.months,
             datasets: [
               {
-                label: 'Sales (BDT)',
+                label: t.dashboard.legendSales,
                 data: monthly.sales,
                 borderColor: '#059669',
                 backgroundColor: 'rgba(5, 150, 105, 0.1)',
@@ -149,7 +151,7 @@ export function FarmCharts({ data }: FarmChartsProps) {
                 fill: true,
               },
               {
-                label: 'Expenses (BDT)',
+                label: t.dashboard.legendExpenses,
                 data: monthly.expenses,
                 borderColor: '#dc2626',
                 backgroundColor: 'rgba(220, 38, 38, 0.08)',
@@ -224,7 +226,7 @@ export function FarmCharts({ data }: FarmChartsProps) {
             labels: categoryKeys,
             datasets: [
               {
-                label: 'Amount (BDT)',
+                label: t.common.amountBdt,
                 data: Object.values(categoryTotals),
                 backgroundColor: '#0284c7',
                 borderRadius: 4,
@@ -246,19 +248,19 @@ export function FarmCharts({ data }: FarmChartsProps) {
             labels: monthly.months,
             datasets: [
               {
-                label: 'Revenue',
+                label: t.dashboard.legendRevenue,
                 data: monthly.sales,
                 backgroundColor: '#059669',
                 borderRadius: 3,
               },
               {
-                label: 'Expenses',
+                label: t.dashboard.legendExpenses,
                 data: monthly.expenses,
                 backgroundColor: '#dc2626',
                 borderRadius: 3,
               },
               {
-                label: 'Profit',
+                label: t.dashboard.legendProfit,
                 data: monthly.profit,
                 backgroundColor: '#0284c7',
                 borderRadius: 3,
@@ -274,34 +276,34 @@ export function FarmCharts({ data }: FarmChartsProps) {
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <ChartCard
-        title="Live vs Dead Fish"
+        title={t.dashboard.chartLiveDead}
         config={liveDeadConfig}
-        emptyMessage="Add fish inventory or mortality entries to see survival distribution."
+        emptyMessage={t.dashboard.chartLiveDeadEmpty}
       />
       <ChartCard
-        title="Monthly Sales vs Expenses"
+        title={t.dashboard.chartSalesExpenses}
         config={salesExpenseConfig}
-        emptyMessage="Record sales or monthly expenses to visualize cash trends."
+        emptyMessage={t.dashboard.chartSalesExpensesEmpty}
       />
       <ChartCard
-        title="Fish Inventory Distribution (kg)"
+        title={t.dashboard.chartInventoryDist}
         config={inventoryConfig}
-        emptyMessage="Add fish stock with weight in kg to view species breakdown."
+        emptyMessage={t.dashboard.chartInventoryDistEmpty}
       />
       <ChartCard
-        title="Investment Distribution"
+        title={t.dashboard.chartInvestmentDist}
         config={investmentConfig}
-        emptyMessage="Add investors and investment entries to compare contribution shares."
+        emptyMessage={t.dashboard.chartInvestmentDistEmpty}
       />
       <ChartCard
-        title="Expense Breakdown by Category"
+        title={t.dashboard.chartExpenseCat}
         config={expenseCategoryConfig}
-        emptyMessage="Add current expense items to inspect spending categories."
+        emptyMessage={t.dashboard.chartExpenseCatEmpty}
       />
       <ChartCard
-        title="Financial Overview (Last 6 Months)"
+        title={t.dashboard.chartFinancialOverview}
         config={financialOverviewConfig}
-        emptyMessage="Record sales and expenses to track monthly revenue, cost, and profit."
+        emptyMessage={t.dashboard.chartFinancialOverviewEmpty}
       />
     </div>
   );

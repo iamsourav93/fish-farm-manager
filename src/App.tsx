@@ -5,6 +5,7 @@ import { DashboardView } from './components/modules/DashboardView';
 import { LeaseView } from './components/modules/LeaseView';
 import { InventoryView } from './components/modules/InventoryView';
 import { FeedingView } from './components/modules/FeedingView';
+import { GrowthFcrView } from './components/modules/GrowthFcrView';
 import { WaterQualityView } from './components/modules/WaterQualityView';
 import { PondsView } from './components/modules/PondsView';
 import { HealthView } from './components/modules/HealthView';
@@ -17,13 +18,9 @@ import { EquipmentView } from './components/modules/EquipmentView';
 import { ReportsView } from './components/modules/ReportsView';
 import { ConfirmModal } from './components/ui/Modal';
 import { Toast } from './components/ui/Toast';
-import {
-  TAB_TITLES,
-  type FarmData,
-  type Investor,
-  type TabId,
-  type ToastMessage,
-} from './types/farm';
+import { OfflineIndicator, PWAInstallButton } from './components/ui/PWAInstallButton';
+import { useLanguage } from './i18n/LanguageContext';
+import type { FarmData, Investor, TabId, ToastMessage } from './types/farm';
 import {
   exportFarmDataJSON,
   loadFarmData,
@@ -43,17 +40,21 @@ type ArrayCollectionKey =
   | 'lease'
   | 'inventory'
   | 'feeding'
+  | 'feedPurchases'
+  | 'growthSamples'
   | 'water'
   | 'ponds'
   | 'health'
   | 'mortality'
   | 'expenses'
   | 'investments'
+  | 'profitPayouts'
   | 'cashTransactions'
   | 'sales'
   | 'equipment';
 
 export default function App() {
+  const { lang, setLang, t } = useLanguage();
   const [data, setData] = useState<FarmData>(() => loadFarmData());
   const [activeTab, setActiveTab] = useState<TabId>('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -76,11 +77,11 @@ export default function App() {
   }, []);
 
   const requestDeleteRecord = useCallback(
-    (collection: ArrayCollectionKey, id: number, label = 'record') => {
+    (collection: ArrayCollectionKey, id: number, label: string) => {
       setConfirmState({
-        title: `Delete ${label}`,
-        message: `Are you sure you want to delete this ${label}? This action cannot be undone.`,
-        confirmLabel: 'Delete',
+        title: t.dialogs.deleteTitle(label),
+        message: t.dialogs.deleteMsg(label),
+        confirmLabel: t.common.delete,
         danger: true,
         onConfirm: () => {
           setData((prev) => ({
@@ -88,19 +89,19 @@ export default function App() {
             [collection]: (prev[collection] as { id: number }[]).filter((item) => item.id !== id),
           }));
           setConfirmState(null);
-          notify(`${label.charAt(0).toUpperCase() + label.slice(1)} deleted successfully.`);
+          notify(t.toasts.recordDeleted(label));
         },
       });
     },
-    [notify]
+    [notify, t]
   );
 
   const handleRequestRemoveInvestor = useCallback(
     (investor: Investor) => {
       setConfirmState({
-        title: 'Remove Investor',
-        message: `Remove "${investor.name}" and delete their amounts from all investment entries?`,
-        confirmLabel: 'Remove',
+        title: t.dialogs.removeInvestorTitle,
+        message: t.dialogs.removeInvestorMsg(investor.name),
+        confirmLabel: t.common.remove,
         danger: true,
         onConfirm: () => {
           setData((prev) => ({
@@ -114,17 +115,17 @@ export default function App() {
             }),
           }));
           setConfirmState(null);
-          notify('Investor removed successfully.');
+          notify(t.toasts.investorRemoved);
         },
       });
     },
-    [notify]
+    [notify, t]
   );
 
   const handleExportJSON = useCallback(() => {
     exportFarmDataJSON(data);
-    notify('Data exported successfully. Save this backup file safely.');
-  }, [data, notify]);
+    notify(t.toasts.dataExported);
+  }, [data, notify, t]);
 
   const handleImportJSON = useCallback(
     (file: File) => {
@@ -134,25 +135,26 @@ export default function App() {
           const text = String(e.target?.result ?? '');
           const importedData = parseImportedFarmData(text);
           setConfirmState({
-            title: 'Import Backup Data',
-            message:
-              'This will replace all current records in your browser with the selected backup file. Continue?',
-            confirmLabel: 'Replace Data',
+            title: t.dialogs.importTitle,
+            message: t.dialogs.importMsg,
+            confirmLabel: t.dialogs.replaceDataBtn,
             danger: false,
             onConfirm: () => {
               setData(importedData);
               setConfirmState(null);
-              notify('Data imported successfully. All records are restored.');
+              notify(t.toasts.dataImported);
             },
           });
         } catch {
-          notify('Invalid file. Please select a valid Fish Farm backup JSON file.', 'danger');
+          notify(t.toasts.invalidBackup, 'danger');
         }
       };
       reader.readAsText(file);
     },
-    [notify]
+    [notify, t]
   );
+
+  const pondNames = data.ponds.map((p) => p.name.trim()).filter(Boolean);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -166,32 +168,68 @@ export default function App() {
       />
 
       <div className="flex min-h-screen flex-col lg:pl-64">
-        <header className="no-print sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+        <header className="no-print sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open navigation menu"
+              aria-label={t.common.openMenu}
               className="rounded-lg border border-slate-200 p-2 text-slate-700 hover:bg-slate-100 lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <h1 className="text-lg font-semibold tracking-tight text-slate-900 whitespace-nowrap sm:text-xl">
-              {TAB_TITLES[activeTab]}
+            <h1 className="truncate text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">
+              {t.titles[activeTab]}
             </h1>
           </div>
-          <button
-            type="button"
-            onClick={() => setActiveTab('reports')}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
-          >
-            Backup & Reports
-          </button>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div
+              className="inline-flex items-center rounded-lg bg-slate-100 p-0.5"
+              role="group"
+              aria-label="Language switch"
+            >
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  lang === 'en'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('bn')}
+                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  lang === 'bn'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                বাংলা
+              </button>
+            </div>
+
+            <PWAInstallButton />
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('reports')}
+              className="hidden rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap sm:inline-flex"
+            >
+              {t.nav.backupReportsBtn}
+            </button>
+          </div>
         </header>
 
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-[1400px]">
-            {activeTab === 'dashboard' && <DashboardView data={data} />}
+            {activeTab === 'dashboard' && (
+              <DashboardView data={data} onNavigateTab={setActiveTab} />
+            )}
 
             {activeTab === 'lease' && (
               <LeaseView
@@ -203,7 +241,7 @@ export default function App() {
                     lease: prev.lease.map((r) => (r.id === record.id ? record : r)),
                   }))
                 }
-                onDelete={(id) => requestDeleteRecord('lease', id, 'lease record')}
+                onDelete={(id) => requestDeleteRecord('lease', id, t.nav.lease)}
                 onNotify={notify}
               />
             )}
@@ -211,6 +249,7 @@ export default function App() {
             {activeTab === 'inventory' && (
               <InventoryView
                 records={data.inventory}
+                pondNames={pondNames}
                 onAdd={(record) =>
                   setData((prev) => ({ ...prev, inventory: [...prev.inventory, record] }))
                 }
@@ -220,14 +259,14 @@ export default function App() {
                     inventory: prev.inventory.map((r) => (r.id === record.id ? record : r)),
                   }))
                 }
-                onDelete={(id) => requestDeleteRecord('inventory', id, 'inventory record')}
+                onDelete={(id) => requestDeleteRecord('inventory', id, t.nav.inventory)}
                 onNotify={notify}
               />
             )}
 
             {activeTab === 'feeding' && (
               <FeedingView
-                records={data.feeding}
+                data={data}
                 onAdd={(record) =>
                   setData((prev) => ({ ...prev, feeding: [...prev.feeding, record] }))
                 }
@@ -237,7 +276,49 @@ export default function App() {
                     feeding: prev.feeding.map((r) => (r.id === record.id ? record : r)),
                   }))
                 }
-                onDelete={(id) => requestDeleteRecord('feeding', id, 'feeding record')}
+                onDelete={(id) => requestDeleteRecord('feeding', id, t.nav.feeding)}
+                onAddPurchase={(record) =>
+                  setData((prev) => ({
+                    ...prev,
+                    feedPurchases: [...prev.feedPurchases, record],
+                  }))
+                }
+                onUpdatePurchase={(record) =>
+                  setData((prev) => ({
+                    ...prev,
+                    feedPurchases: prev.feedPurchases.map((r) =>
+                      r.id === record.id ? record : r
+                    ),
+                  }))
+                }
+                onDeletePurchase={(id) =>
+                  requestDeleteRecord('feedPurchases', id, t.feeding.purchaseHistoryTitle)
+                }
+                onUpdateThreshold={(thresholdKg) =>
+                  setData((prev) => ({ ...prev, feedLowStockThresholdKg: thresholdKg }))
+                }
+                onNotify={notify}
+              />
+            )}
+
+            {activeTab === 'growth' && (
+              <GrowthFcrView
+                data={data}
+                onAdd={(record) =>
+                  setData((prev) => ({
+                    ...prev,
+                    growthSamples: [...prev.growthSamples, record],
+                  }))
+                }
+                onUpdate={(record) =>
+                  setData((prev) => ({
+                    ...prev,
+                    growthSamples: prev.growthSamples.map((r) =>
+                      r.id === record.id ? record : r
+                    ),
+                  }))
+                }
+                onDelete={(id) => requestDeleteRecord('growthSamples', id, t.nav.growth)}
                 onNotify={notify}
               />
             )}
@@ -252,7 +333,7 @@ export default function App() {
                     water: prev.water.map((r) => (r.id === record.id ? record : r)),
                   }))
                 }
-                onDelete={(id) => requestDeleteRecord('water', id, 'water quality record')}
+                onDelete={(id) => requestDeleteRecord('water', id, t.nav.water)}
                 onNotify={notify}
               />
             )}
@@ -279,7 +360,7 @@ export default function App() {
                     ponds: prev.ponds.map((p) => (p.id === pond.id ? pond : p)),
                   }))
                 }
-                onDelete={(id) => requestDeleteRecord('ponds', id, 'pond')}
+                onDelete={(id) => requestDeleteRecord('ponds', id, t.nav.ponds)}
                 onNotify={notify}
               />
             )}
@@ -287,6 +368,7 @@ export default function App() {
             {activeTab === 'health' && (
               <HealthView
                 records={data.health}
+                pondNames={pondNames}
                 onAdd={(record) =>
                   setData((prev) => ({ ...prev, health: [...prev.health, record] }))
                 }
@@ -296,7 +378,7 @@ export default function App() {
                     health: prev.health.map((r) => (r.id === record.id ? record : r)),
                   }))
                 }
-                onDelete={(id) => requestDeleteRecord('health', id, 'health record')}
+                onDelete={(id) => requestDeleteRecord('health', id, t.nav.health)}
                 onNotify={notify}
               />
             )}
@@ -313,7 +395,7 @@ export default function App() {
                     mortality: prev.mortality.map((r) => (r.id === record.id ? record : r)),
                   }))
                 }
-                onDelete={(id) => requestDeleteRecord('mortality', id, 'mortality record')}
+                onDelete={(id) => requestDeleteRecord('mortality', id, t.nav.mortality)}
                 onNotify={notify}
               />
             )}
@@ -330,7 +412,7 @@ export default function App() {
                     expenses: prev.expenses.map((r) => (r.id === record.id ? record : r)),
                   }))
                 }
-                onDelete={(id) => requestDeleteRecord('expenses', id, 'expense record')}
+                onDelete={(id) => requestDeleteRecord('expenses', id, t.nav.expenses)}
                 onNotify={notify}
               />
             )}
@@ -352,7 +434,24 @@ export default function App() {
                   }))
                 }
                 onDeleteInvestment={(id) =>
-                  requestDeleteRecord('investments', id, 'investment entry')
+                  requestDeleteRecord('investments', id, t.nav.investment)
+                }
+                onAddPayout={(record) =>
+                  setData((prev) => ({
+                    ...prev,
+                    profitPayouts: [...prev.profitPayouts, record],
+                  }))
+                }
+                onUpdatePayout={(record) =>
+                  setData((prev) => ({
+                    ...prev,
+                    profitPayouts: prev.profitPayouts.map((p) =>
+                      p.id === record.id ? record : p
+                    ),
+                  }))
+                }
+                onDeletePayout={(id) =>
+                  requestDeleteRecord('profitPayouts', id, t.investment.payoutHistoryTitle)
                 }
                 onNotify={notify}
               />
@@ -373,7 +472,7 @@ export default function App() {
                     cashTransactions: prev.cashTransactions.map((r) => (r.id === tx.id ? tx : r)),
                   }))
                 }
-                onDelete={(id) => requestDeleteRecord('cashTransactions', id, 'cash transaction')}
+                onDelete={(id) => requestDeleteRecord('cashTransactions', id, t.nav.accounts)}
                 onNotify={notify}
               />
             )}
@@ -381,6 +480,7 @@ export default function App() {
             {activeTab === 'sales' && (
               <SalesView
                 records={data.sales}
+                pondNames={pondNames}
                 onAdd={(record) => setData((prev) => ({ ...prev, sales: [...prev.sales, record] }))}
                 onUpdate={(record) =>
                   setData((prev) => ({
@@ -388,7 +488,7 @@ export default function App() {
                     sales: prev.sales.map((r) => (r.id === record.id ? record : r)),
                   }))
                 }
-                onDelete={(id) => requestDeleteRecord('sales', id, 'sale record')}
+                onDelete={(id) => requestDeleteRecord('sales', id, t.nav.sales)}
                 onNotify={notify}
               />
             )}
@@ -405,7 +505,7 @@ export default function App() {
                     equipment: prev.equipment.map((r) => (r.id === record.id ? record : r)),
                   }))
                 }
-                onDelete={(id) => requestDeleteRecord('equipment', id, 'equipment record')}
+                onDelete={(id) => requestDeleteRecord('equipment', id, t.nav.equipment)}
                 onNotify={notify}
               />
             )}
@@ -416,6 +516,7 @@ export default function App() {
                 onExportJSON={handleExportJSON}
                 onImportJSON={handleImportJSON}
                 onNotify={notify}
+                onNavigateTab={setActiveTab}
               />
             )}
           </div>
@@ -432,6 +533,7 @@ export default function App() {
         onCancel={() => setConfirmState(null)}
       />
 
+      <OfflineIndicator />
       <Toast toast={toast} onDismiss={() => setToast(null)} />
     </div>
   );

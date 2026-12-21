@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Download, FileSpreadsheet, Plus, Trash2 } from 'lucide-react';
 import type { ExpenseRecord } from '../../types/farm';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { formatBDT } from '../../utils/calculations';
 import { exportRowsAsExcel, exportRowsAsPrintableHTML } from '../../utils/export';
 import { getCurrentMonthISO, getTodayISO } from '../../utils/storage';
@@ -32,13 +33,8 @@ interface ExpensesViewProps {
   onNotify: (message: string, type?: 'success' | 'danger') => void;
 }
 
-export function ExpensesView({
-  records,
-  onAddMany,
-  onUpdate,
-  onDelete,
-  onNotify,
-}: ExpensesViewProps) {
+export function ExpensesView({ records, onAddMany, onUpdate, onDelete, onNotify }: ExpensesViewProps) {
+  const { t } = useLanguage();
   const [date, setDate] = useState(getTodayISO());
   const [notes, setNotes] = useState('');
   const [draftItems, setDraftItems] = useState<ExpenseDraftItem[]>([
@@ -84,7 +80,7 @@ export function ExpensesView({
       .filter((item) => item.category && item.amount > 0);
 
     if (valid.length === 0) {
-      onNotify('Please add at least one expense item with a category and amount.', 'danger');
+      onNotify(t.toasts.needExpenseItem, 'danger');
       return;
     }
 
@@ -103,22 +99,22 @@ export function ExpensesView({
     setDate(getTodayISO());
     setNotes('');
     setDraftItems([{ key: Date.now(), category: '', subCategory: '', amount: '' }]);
-    onNotify(`${newRecords.length} expense(s) added successfully.`);
+    onNotify(t.toasts.expensesAdded(newRecords.length));
   };
 
   const editFields: EditFieldConfig[] = editing
     ? [
-        { label: 'Date', name: 'date', type: 'date', value: editing.date },
-        { label: 'Category', name: 'category', type: 'text', value: editing.category },
-        { label: 'Sub-Category', name: 'subCategory', type: 'text', value: editing.subCategory },
-        { label: 'Amount (BDT)', name: 'amount', type: 'number', value: editing.amount },
-        { label: 'Notes', name: 'notes', type: 'textarea', value: editing.notes },
+        { label: t.common.date, name: 'date', type: 'date', value: editing.date },
+        { label: t.expenses.category, name: 'category', type: 'text', value: editing.category },
+        { label: t.expenses.subCategory, name: 'subCategory', type: 'text', value: editing.subCategory },
+        { label: t.common.amountBdt, name: 'amount', type: 'number', value: editing.amount },
+        { label: t.common.notes, name: 'notes', type: 'textarea', value: editing.notes },
       ]
     : [];
 
   const handleExportMonthly = (format: 'pdf' | 'excel') => {
     if (monthSummary.rows.length === 0) {
-      onNotify('No monthly expenses to export.', 'danger');
+      onNotify(t.toasts.noDataExport, 'danger');
       return;
     }
     const headers = ['Sl No', 'Description', 'Expenditure (BDT)', 'Cumulative Expenditure (BDT)'];
@@ -128,16 +124,16 @@ export function ExpensesView({
     ];
     if (format === 'pdf') {
       exportRowsAsPrintableHTML(`Monthly_Expenses_${viewMonth}`, headers, rows);
-      onNotify('File ready. Open it and print to PDF (Ctrl+P).');
+      onNotify(t.toasts.pdfReady);
     } else {
       exportRowsAsExcel(`Monthly_Expenses_${viewMonth}`, headers, rows);
-      onNotify('Excel file downloaded successfully.');
+      onNotify(t.toasts.excelReady);
     }
   };
 
   const handleExportAll = (format: 'pdf' | 'excel') => {
     if (records.length === 0) {
-      onNotify('No expense records to export.', 'danger');
+      onNotify(t.toasts.noDataExport, 'danger');
       return;
     }
     const headers = ['Date', 'Category', 'Sub-Category', 'Amount (BDT)', 'Notes'];
@@ -150,10 +146,10 @@ export function ExpensesView({
     ]);
     if (format === 'pdf') {
       exportRowsAsPrintableHTML('Current_Expenses', headers, rows);
-      onNotify('File ready. Open it and print to PDF (Ctrl+P).');
+      onNotify(t.toasts.pdfReady);
     } else {
       exportRowsAsExcel('Current_Expenses', headers, rows);
-      onNotify('Excel file downloaded successfully.');
+      onNotify(t.toasts.excelReady);
     }
   };
 
@@ -163,22 +159,16 @@ export function ExpensesView({
 
   return (
     <div className="space-y-6">
-      <SectionPanel title="Add Current Expenses">
+      <SectionPanel title={t.expenses.addTitle}>
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="max-w-xs">
-            <label className={fieldLabelClass}>Date</label>
-            <input
-              type="date"
-              required
-              className={fieldInputClass}
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-            />
+            <label className={fieldLabelClass}>{t.common.date}</label>
+            <input type="date" required className={fieldInputClass} value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
 
           <div className="border-t border-slate-200 pt-4">
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-800">Current Expense Items</span>
+              <span className="text-xs font-semibold text-slate-800">{t.expenses.itemsTitle}</span>
               <button
                 type="button"
                 onClick={() =>
@@ -190,7 +180,7 @@ export function ExpensesView({
                 className={secondaryBtnClass}
               >
                 <Plus className="h-3.5 w-3.5" />
-                Add Expense Item
+                {t.expenses.addItem}
               </button>
             </div>
             <div className="space-y-3">
@@ -200,40 +190,36 @@ export function ExpensesView({
                   className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:grid-cols-12 sm:items-end"
                 >
                   <div className="sm:col-span-4">
-                    <label className={fieldLabelClass}>Category</label>
+                    <label className={fieldLabelClass}>{t.expenses.category}</label>
                     <input
                       type="text"
                       required
                       className={fieldInputClass}
-                      placeholder="e.g., Lease, Feed, Labour"
+                      placeholder={t.expenses.categoryPh}
                       value={item.category}
                       onChange={(e) =>
                         setDraftItems((prev) =>
-                          prev.map((d) =>
-                            d.key === item.key ? { ...d, category: e.target.value } : d
-                          )
+                          prev.map((d) => (d.key === item.key ? { ...d, category: e.target.value } : d))
                         )
                       }
                     />
                   </div>
                   <div className="sm:col-span-4">
-                    <label className={fieldLabelClass}>Sub-Category</label>
+                    <label className={fieldLabelClass}>{t.expenses.subCategory}</label>
                     <input
                       type="text"
                       className={fieldInputClass}
-                      placeholder="Optional sub-category"
+                      placeholder={t.expenses.subCategoryPh}
                       value={item.subCategory}
                       onChange={(e) =>
                         setDraftItems((prev) =>
-                          prev.map((d) =>
-                            d.key === item.key ? { ...d, subCategory: e.target.value } : d
-                          )
+                          prev.map((d) => (d.key === item.key ? { ...d, subCategory: e.target.value } : d))
                         )
                       }
                     />
                   </div>
                   <div className="sm:col-span-3">
-                    <label className={fieldLabelClass}>Amount (BDT)</label>
+                    <label className={fieldLabelClass}>{t.common.amountBdt}</label>
                     <input
                       type="number"
                       step="0.01"
@@ -243,9 +229,7 @@ export function ExpensesView({
                       value={item.amount}
                       onChange={(e) =>
                         setDraftItems((prev) =>
-                          prev.map((d) =>
-                            d.key === item.key ? { ...d, amount: e.target.value } : d
-                          )
+                          prev.map((d) => (d.key === item.key ? { ...d, amount: e.target.value } : d))
                         )
                       }
                     />
@@ -254,10 +238,8 @@ export function ExpensesView({
                     <button
                       type="button"
                       disabled={draftItems.length === 1}
-                      aria-label="Remove expense item"
-                      onClick={() =>
-                        setDraftItems((prev) => prev.filter((d) => d.key !== item.key))
-                      }
+                      aria-label={t.common.remove}
+                      onClick={() => setDraftItems((prev) => prev.filter((d) => d.key !== item.key))}
                       className="rounded-lg border border-red-200 bg-red-50 p-2 text-red-600 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -269,46 +251,35 @@ export function ExpensesView({
           </div>
 
           <div>
-            <label className={fieldLabelClass}>Notes</label>
-            <textarea
-              rows={2}
-              className={fieldInputClass}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Additional details..."
-            />
+            <label className={fieldLabelClass}>{t.common.notes}</label>
+            <textarea rows={2} className={fieldInputClass} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t.expenses.notesPh} />
           </div>
-          <button type="submit" className={primaryBtnClass}>Save All Expenses</button>
+          <button type="submit" className={primaryBtnClass}>{t.expenses.saveAll}</button>
         </form>
       </SectionPanel>
 
       <SectionPanel
-        title="Monthly Current Expense View"
+        title={t.expenses.monthlyTitle}
         actions={
           <>
             <button type="button" onClick={() => handleExportMonthly('pdf')} className={secondaryBtnClass}>
               <Download className="h-3.5 w-3.5" />
-              Download PDF
+              {t.common.downloadPdf}
             </button>
             <button type="button" onClick={() => handleExportMonthly('excel')} className={secondaryBtnClass}>
               <FileSpreadsheet className="h-3.5 w-3.5" />
-              Download Excel
+              {t.common.downloadExcel}
             </button>
           </>
         }
       >
         <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:max-w-xl">
           <div>
-            <label className={fieldLabelClass}>Select Month to View</label>
-            <input
-              type="month"
-              className={fieldInputClass}
-              value={viewMonth}
-              onChange={(e) => setViewMonth(e.target.value)}
-            />
+            <label className={fieldLabelClass}>{t.expenses.selectMonth}</label>
+            <input type="month" className={fieldInputClass} value={viewMonth} onChange={(e) => setViewMonth(e.target.value)} />
           </div>
           <div>
-            <label className={fieldLabelClass}>Total for Selected Month</label>
+            <label className={fieldLabelClass}>{t.expenses.monthTotal}</label>
             <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-sm font-semibold text-slate-900 tabular-nums">
               {formatBDT(monthSummary.total)}
             </div>
@@ -319,18 +290,18 @@ export function ExpensesView({
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
-                <th className="px-3 py-2.5">Sl No</th>
-                <th className="px-3 py-2.5">Description</th>
-                <th className="px-3 py-2.5 text-right">Expenditure</th>
-                <th className="px-3 py-2.5 text-right">Cumulative</th>
-                <th className="px-3 py-2.5 text-right">Actions</th>
+                <th className="px-3 py-2.5">{t.common.slNo}</th>
+                <th className="px-3 py-2.5">{t.expenses.colDescription}</th>
+                <th className="px-3 py-2.5 text-right">{t.expenses.colExpenditure}</th>
+                <th className="px-3 py-2.5 text-right">{t.expenses.colCumulative}</th>
+                <th className="px-3 py-2.5 text-right">{t.common.actions}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {monthSummary.rows.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="py-8 text-center text-sm text-slate-500">
-                    No expenses recorded for {viewMonth}.
+                    {t.expenses.monthlyEmpty(viewMonth)}
                   </td>
                 </tr>
               ) : (
@@ -339,25 +310,17 @@ export function ExpensesView({
                     <tr key={row.category} className="hover:bg-slate-50">
                       <td className="px-3 py-2.5 font-mono text-xs tabular-nums">{row.slNo}</td>
                       <td className="px-3 py-2.5 font-medium text-slate-900">{row.category}</td>
-                      <td className="px-3 py-2.5 text-right font-mono text-xs tabular-nums">
-                        {formatBDT(row.amount)}
-                      </td>
-                      <td className="px-3 py-2.5 text-right font-mono text-xs tabular-nums">
-                        {formatBDT(row.cumulative)}
-                      </td>
+                      <td className="px-3 py-2.5 text-right font-mono text-xs tabular-nums">{formatBDT(row.amount)}</td>
+                      <td className="px-3 py-2.5 text-right font-mono text-xs tabular-nums">{formatBDT(row.cumulative)}</td>
                       <td className="px-3 py-2.5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => setDetailCategory(row.category)}
-                          className={smallEditBtnClass}
-                        >
-                          Details
+                        <button type="button" onClick={() => setDetailCategory(row.category)} className={smallEditBtnClass}>
+                          {t.common.details}
                         </button>
                       </td>
                     </tr>
                   ))}
                   <tr className="bg-slate-900 text-xs font-semibold text-white">
-                    <td colSpan={2} className="px-3 py-2.5">TOTAL</td>
+                    <td colSpan={2} className="px-3 py-2.5">{t.common.total}</td>
                     <td className="px-3 py-2.5 text-right font-mono tabular-nums">{formatBDT(monthSummary.total)}</td>
                     <td className="px-3 py-2.5 text-right font-mono tabular-nums">{formatBDT(monthSummary.total)}</td>
                     <td />
@@ -369,11 +332,11 @@ export function ExpensesView({
         </div>
       </SectionPanel>
 
-      <SectionPanel title="All Current Expenses">
+      <SectionPanel title={t.expenses.allTitle}>
         <TableToolbar
           searchValue={search}
           onSearchChange={setSearch}
-          searchPlaceholder="Search expenses..."
+          searchPlaceholder={t.expenses.searchPh}
           onExportPDF={() => handleExportAll('pdf')}
           onExportExcel={() => handleExportAll('excel')}
         />
@@ -381,19 +344,19 @@ export function ExpensesView({
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
-                <th className="px-3 py-2.5">Date</th>
-                <th className="px-3 py-2.5">Category</th>
-                <th className="px-3 py-2.5">Sub-Category</th>
-                <th className="px-3 py-2.5 text-right">Amount (BDT)</th>
-                <th className="px-3 py-2.5">Notes</th>
-                <th className="px-3 py-2.5 text-right">Actions</th>
+                <th className="px-3 py-2.5">{t.common.date}</th>
+                <th className="px-3 py-2.5">{t.expenses.category}</th>
+                <th className="px-3 py-2.5">{t.expenses.subCategory}</th>
+                <th className="px-3 py-2.5 text-right">{t.common.amountBdt}</th>
+                <th className="px-3 py-2.5">{t.common.notes}</th>
+                <th className="px-3 py-2.5 text-right">{t.common.actions}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filteredAll.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-10 text-center text-sm text-slate-500">
-                    No expenses recorded yet.
+                    {t.expenses.allEmpty}
                   </td>
                 </tr>
               ) : (
@@ -409,10 +372,10 @@ export function ExpensesView({
                     <td className="px-3 py-2.5 text-right whitespace-nowrap">
                       <div className="inline-flex gap-1.5">
                         <button type="button" onClick={() => setEditing(item)} className={smallEditBtnClass}>
-                          Edit
+                          {t.common.edit}
                         </button>
                         <button type="button" onClick={() => onDelete(item.id)} className={smallDeleteBtnClass}>
-                          Delete
+                          {t.common.delete}
                         </button>
                       </div>
                     </td>
@@ -430,7 +393,7 @@ export function ExpensesView({
         onClose={() => setDetailCategory(null)}
         footer={
           <button type="button" onClick={() => setDetailCategory(null)} className={secondaryBtnClass}>
-            Close
+            {t.common.close}
           </button>
         }
       >
@@ -450,7 +413,7 @@ export function ExpensesView({
             </div>
           ))}
           <div className="flex items-center justify-between pt-3 text-sm font-semibold text-slate-900">
-            <span>Total</span>
+            <span>{t.common.total}</span>
             <span className="font-mono tabular-nums">
               {formatBDT(categoryDetailItems.reduce((sum, e) => sum + e.amount, 0))}
             </span>
@@ -460,7 +423,7 @@ export function ExpensesView({
 
       <EditRecordModal
         open={editing !== null}
-        title="Edit Expense"
+        title={t.expenses.editTitle}
         fields={editFields}
         onClose={() => setEditing(null)}
         onSave={(vals) => {
@@ -475,7 +438,7 @@ export function ExpensesView({
             notes: vals.notes.trim(),
           });
           setEditing(null);
-          onNotify('Expense updated successfully.');
+          onNotify(t.toasts.expenseUpdated);
         }}
       />
     </div>

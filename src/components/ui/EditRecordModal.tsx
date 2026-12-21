@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Modal } from './Modal';
 import { fieldInputClass, fieldLabelClass } from './FormPrimitives';
+import { useLanguage } from '../../i18n/LanguageContext';
+
+export interface EditFieldOption {
+  value: string;
+  label: string;
+}
 
 export interface EditFieldConfig {
   label: string;
   name: string;
   type: 'text' | 'number' | 'date' | 'select' | 'textarea' | 'time';
   value: string | number;
-  options?: string[];
+  options?: Array<string | EditFieldOption>;
   step?: string;
   placeholder?: string;
 }
@@ -27,6 +33,7 @@ export function EditRecordModal({
   onSave,
   onClose,
 }: EditRecordModalProps) {
+  const { t, tStatus } = useLanguage();
   const [values, setValues] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -55,14 +62,14 @@ export function EditRecordModal({
             onClick={onClose}
             className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
           >
-            Cancel
+            {t.common.cancel}
           </button>
           <button
             type="submit"
             form="edit-record-form"
             className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-sky-700"
           >
-            Save Changes
+            {t.common.saveChanges}
           </button>
         </>
       }
@@ -93,11 +100,15 @@ export function EditRecordModal({
                   setValues((prev) => ({ ...prev, [field.name]: e.target.value }))
                 }
               >
-                {(field.options ?? []).map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
+                {(field.options ?? []).map((opt) => {
+                  const optVal = typeof opt === 'string' ? opt : opt.value;
+                  const optLabel = typeof opt === 'string' ? tStatus(opt) : opt.label;
+                  return (
+                    <option key={optVal} value={optVal}>
+                      {optLabel}
+                    </option>
+                  );
+                })}
               </select>
             ) : (
               <input

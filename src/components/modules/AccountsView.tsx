@@ -1,10 +1,6 @@
 import { useMemo, useState } from 'react';
-import type {
-  CashTransaction,
-  CashTransactionType,
-  FarmData,
-  PaymentMethod,
-} from '../../types/farm';
+import type { CashTransaction, CashTransactionType, FarmData, PaymentMethod } from '../../types/farm';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { formatBDT, getFinancialSummary } from '../../utils/calculations';
 import { exportRowsAsExcel, exportRowsAsPrintableHTML } from '../../utils/export';
 import { getTodayISO } from '../../utils/storage';
@@ -30,6 +26,7 @@ interface AccountsViewProps {
 }
 
 export function AccountsView({ data, onAdd, onUpdate, onDelete, onNotify }: AccountsViewProps) {
+  const { t, tStatus } = useLanguage();
   const [date, setDate] = useState(getTodayISO());
   const [type, setType] = useState<CashTransactionType>('Cash In');
   const [amount, setAmount] = useState('');
@@ -78,36 +75,36 @@ export function AccountsView({ data, onAdd, onUpdate, onDelete, onNotify }: Acco
     setPaymentMethod('Cash');
     setParty('');
     setDescription('');
-    onNotify('Cash transaction added successfully.');
+    onNotify(t.toasts.cashAdded);
   };
 
   const editFields: EditFieldConfig[] = editing
     ? [
-        { label: 'Date', name: 'date', type: 'date', value: editing.date },
+        { label: t.common.date, name: 'date', type: 'date', value: editing.date },
         {
-          label: 'Transaction Type',
+          label: t.accounts.txType,
           name: 'type',
           type: 'select',
           value: editing.type,
           options: ['Cash In', 'Cash Out'],
         },
-        { label: 'Category', name: 'category', type: 'text', value: editing.category },
-        { label: 'Amount (BDT)', name: 'amount', type: 'number', value: editing.amount },
-        { label: 'Received From / Paid To', name: 'party', type: 'text', value: editing.party },
+        { label: t.accounts.category, name: 'category', type: 'text', value: editing.category },
+        { label: t.common.amountBdt, name: 'amount', type: 'number', value: editing.amount },
+        { label: t.accounts.party, name: 'party', type: 'text', value: editing.party },
         {
-          label: 'Payment Method',
+          label: t.accounts.paymentMethod,
           name: 'paymentMethod',
           type: 'select',
           value: editing.paymentMethod,
           options: ['Cash', 'Bank Transfer', 'Mobile Banking', 'Check'],
         },
-        { label: 'Description', name: 'description', type: 'textarea', value: editing.description },
+        { label: t.accounts.description, name: 'description', type: 'textarea', value: editing.description },
       ]
     : [];
 
   const handleExport = (format: 'pdf' | 'excel') => {
     if (data.cashTransactions.length === 0) {
-      onNotify('No cash transactions to export.', 'danger');
+      onNotify(t.toasts.noDataExport, 'danger');
       return;
     }
     const headers = ['Date', 'Type', 'Category', 'Amount', 'Balance', 'Party', 'Payment Method', 'Description'];
@@ -123,10 +120,10 @@ export function AccountsView({ data, onAdd, onUpdate, onDelete, onNotify }: Acco
     ]);
     if (format === 'pdf') {
       exportRowsAsPrintableHTML('Cash_Transactions', headers, rows);
-      onNotify('File ready. Open it and print to PDF (Ctrl+P).');
+      onNotify(t.toasts.pdfReady);
     } else {
       exportRowsAsExcel('Cash_Transactions', headers, rows);
-      onNotify('Excel file downloaded successfully.');
+      onNotify(t.toasts.excelReady);
     }
   };
 
@@ -134,46 +131,53 @@ export function AccountsView({ data, onAdd, onUpdate, onDelete, onNotify }: Acco
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard
-          label="Current Cash in Hand"
+          label={t.accounts.cashInHand}
           value={formatBDT(finance.currentCashBalance)}
           tone={finance.currentCashBalance >= 0 ? 'positive' : 'negative'}
         />
-        <StatCard label="Total Cash In" value={formatBDT(finance.totalCashIn)} />
-        <StatCard label="Total Cash Out" value={formatBDT(finance.totalCashOut)} tone="negative" />
+        <StatCard label={t.accounts.totalCashIn} value={formatBDT(finance.totalCashIn)} />
+        <StatCard label={t.accounts.totalCashOut} value={formatBDT(finance.totalCashOut)} tone="negative" />
       </div>
 
-      <SectionPanel title="Cash Flow Breakdown">
+      <SectionPanel title={t.accounts.breakdownTitle}>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div>
-            <h4 className="mb-3 text-sm font-semibold text-emerald-700">Cash In Sources</h4>
+            <h4 className="mb-3 text-sm font-semibold text-emerald-700">{t.accounts.cashInSources}</h4>
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
-                  <th className="px-3 py-2 text-left">Source</th>
-                  <th className="px-3 py-2 text-right">Amount (BDT)</th>
+                  <th className="px-3 py-2 text-left">{t.accounts.colSource}</th>
+                  <th className="px-3 py-2 text-right">{t.common.amountBdt}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 <tr>
-                  <td className="px-3 py-2 text-slate-700">Sales Revenue</td>
+                  <td className="px-3 py-2 text-slate-700">
+                    <div>{t.accounts.salesRevenue}</div>
+                    {finance.salesDueTotal > 0 && (
+                      <div className="text-xs text-amber-700 tabular-nums">
+                        {t.accounts.pendingDueSub(formatBDT(finance.salesDueTotal))}
+                      </div>
+                    )}
+                  </td>
                   <td className="px-3 py-2 text-right font-mono text-xs font-medium text-emerald-700 tabular-nums">
-                    {formatBDT(finance.salesIncome)}
+                    {formatBDT(finance.salesCashIn)}
                   </td>
                 </tr>
                 <tr>
-                  <td className="px-3 py-2 text-slate-700">Investment Received</td>
+                  <td className="px-3 py-2 text-slate-700">{t.accounts.investmentReceived}</td>
                   <td className="px-3 py-2 text-right font-mono text-xs font-medium text-emerald-700 tabular-nums">
                     {formatBDT(finance.investmentReceived)}
                   </td>
                 </tr>
                 <tr>
-                  <td className="px-3 py-2 text-slate-700">Manual Cash In</td>
+                  <td className="px-3 py-2 text-slate-700">{t.accounts.manualCashIn}</td>
                   <td className="px-3 py-2 text-right font-mono text-xs font-medium text-emerald-700 tabular-nums">
                     {formatBDT(finance.manualCashIn)}
                   </td>
                 </tr>
                 <tr className="bg-slate-100 font-semibold">
-                  <td className="px-3 py-2.5 text-slate-900">TOTAL CASH IN</td>
+                  <td className="px-3 py-2.5 text-slate-900">{t.accounts.totalCashInRow}</td>
                   <td className="px-3 py-2.5 text-right font-mono text-xs text-emerald-700 tabular-nums">
                     {formatBDT(finance.totalCashIn)}
                   </td>
@@ -183,65 +187,72 @@ export function AccountsView({ data, onAdd, onUpdate, onDelete, onNotify }: Acco
           </div>
 
           <div>
-            <h4 className="mb-3 text-sm font-semibold text-red-700">Cash Out Sources</h4>
+            <h4 className="mb-3 text-sm font-semibold text-red-700">{t.accounts.cashOutSources}</h4>
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
-                  <th className="px-3 py-2 text-left">Source</th>
-                  <th className="px-3 py-2 text-right">Amount (BDT)</th>
+                  <th className="px-3 py-2 text-left">{t.accounts.colSource}</th>
+                  <th className="px-3 py-2 text-right">{t.common.amountBdt}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 <tr>
-                  <td className="px-3 py-2 text-slate-700">Lease Payments</td>
+                  <td className="px-3 py-2 text-slate-700">
+                    <div>{t.accounts.leasePayments}</div>
+                    {finance.leaseDueTotal > 0 && (
+                      <div className="text-xs text-amber-700 tabular-nums">
+                        {t.accounts.pendingDueSub(formatBDT(finance.leaseDueTotal))}
+                      </div>
+                    )}
+                  </td>
                   <td className="px-3 py-2 text-right font-mono text-xs font-medium text-red-700 tabular-nums">
-                    {formatBDT(finance.leaseCost)}
+                    {formatBDT(finance.leaseCashOut)}
                   </td>
                 </tr>
                 <tr>
-                  <td className="px-3 py-2 text-slate-700">Fish Inventory Purchase</td>
+                  <td className="px-3 py-2 text-slate-700">{t.accounts.inventoryPurchase}</td>
                   <td className="px-3 py-2 text-right font-mono text-xs font-medium text-red-700 tabular-nums">
                     {formatBDT(finance.inventoryCost)}
                   </td>
                 </tr>
                 <tr>
-                  <td className="px-3 py-2 text-slate-700">Feeding Cost</td>
+                  <td className="px-3 py-2 text-slate-700">{t.accounts.feedingCost}</td>
                   <td className="px-3 py-2 text-right font-mono text-xs font-medium text-red-700 tabular-nums">
                     {formatBDT(finance.feedingCost)}
                   </td>
                 </tr>
                 <tr>
-                  <td className="px-3 py-2 text-slate-700">Health & Disease Cost</td>
+                  <td className="px-3 py-2 text-slate-700">{t.accounts.healthCost}</td>
                   <td className="px-3 py-2 text-right font-mono text-xs font-medium text-red-700 tabular-nums">
                     {formatBDT(finance.healthCost)}
                   </td>
                 </tr>
                 <tr className="bg-red-50/60">
-                  <td className="px-3 py-2 text-slate-700">Mortality Cost (Recovery)</td>
+                  <td className="px-3 py-2 text-slate-700">{t.accounts.mortalityRecovery}</td>
                   <td className="px-3 py-2 text-right font-mono text-xs font-medium text-emerald-700 tabular-nums">
                     -{formatBDT(finance.mortalityCost)}
                   </td>
                 </tr>
                 <tr>
-                  <td className="px-3 py-2 text-slate-700">Current Expenses</td>
+                  <td className="px-3 py-2 text-slate-700">{t.accounts.currentExpenses}</td>
                   <td className="px-3 py-2 text-right font-mono text-xs font-medium text-red-700 tabular-nums">
                     {formatBDT(finance.otherExpenses)}
                   </td>
                 </tr>
                 <tr>
-                  <td className="px-3 py-2 text-slate-700">Equipment Cost</td>
+                  <td className="px-3 py-2 text-slate-700">{t.accounts.equipmentCost}</td>
                   <td className="px-3 py-2 text-right font-mono text-xs font-medium text-red-700 tabular-nums">
                     {formatBDT(finance.equipmentCost)}
                   </td>
                 </tr>
                 <tr>
-                  <td className="px-3 py-2 text-slate-700">Manual Cash Out</td>
+                  <td className="px-3 py-2 text-slate-700">{t.accounts.manualCashOut}</td>
                   <td className="px-3 py-2 text-right font-mono text-xs font-medium text-red-700 tabular-nums">
                     {formatBDT(finance.manualCashOut)}
                   </td>
                 </tr>
                 <tr className="bg-slate-100 font-semibold">
-                  <td className="px-3 py-2.5 text-slate-900">TOTAL CASH OUT</td>
+                  <td className="px-3 py-2.5 text-slate-900">{t.accounts.totalCashOutRow}</td>
                   <td className="px-3 py-2.5 text-right font-mono text-xs text-red-700 tabular-nums">
                     {formatBDT(finance.totalCashOut)}
                   </td>
@@ -252,93 +263,55 @@ export function AccountsView({ data, onAdd, onUpdate, onDelete, onNotify }: Acco
         </div>
       </SectionPanel>
 
-      <SectionPanel
-        title="Add Manual Cash Transaction"
-        description="Record cash flows not tracked in other modules (e.g., loans, advances, personal expenses)."
-      >
+      <SectionPanel title={t.accounts.addManualTitle} description={t.accounts.addManualDesc}>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
-              <label className={fieldLabelClass}>Date</label>
+              <label className={fieldLabelClass}>{t.common.date}</label>
               <input type="date" required className={fieldInputClass} value={date} onChange={(e) => setDate(e.target.value)} />
             </div>
             <div>
-              <label className={fieldLabelClass}>Transaction Type</label>
-              <select
-                className={fieldInputClass}
-                value={type}
-                onChange={(e) => setType(e.target.value as CashTransactionType)}
-              >
-                <option value="Cash In">Cash In (Received)</option>
-                <option value="Cash Out">Cash Out (Paid)</option>
+              <label className={fieldLabelClass}>{t.accounts.txType}</label>
+              <select className={fieldInputClass} value={type} onChange={(e) => setType(e.target.value as CashTransactionType)}>
+                <option value="Cash In">{t.accounts.cashInOpt}</option>
+                <option value="Cash Out">{t.accounts.cashOutOpt}</option>
               </select>
             </div>
             <div>
-              <label className={fieldLabelClass}>Amount (BDT)</label>
-              <input
-                type="number"
-                step="0.01"
-                required
-                className={fieldInputClass}
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="Enter amount"
-              />
+              <label className={fieldLabelClass}>{t.common.amountBdt}</label>
+              <input type="number" step="0.01" required className={fieldInputClass} value={amount} onChange={(e) => setAmount(e.target.value)} />
             </div>
             <div>
-              <label className={fieldLabelClass}>Category</label>
-              <input
-                type="text"
-                required
-                className={fieldInputClass}
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                placeholder="e.g., Sales, Purchase, Salary, Loan"
-              />
+              <label className={fieldLabelClass}>{t.accounts.category}</label>
+              <input type="text" required className={fieldInputClass} value={category} onChange={(e) => setCategory(e.target.value)} placeholder={t.accounts.categoryPh} />
             </div>
             <div>
-              <label className={fieldLabelClass}>Payment Method</label>
-              <select
-                className={fieldInputClass}
-                value={paymentMethod}
-                onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-              >
-                <option value="Cash">Cash</option>
-                <option value="Bank Transfer">Bank Transfer</option>
-                <option value="Mobile Banking">Mobile Banking</option>
-                <option value="Check">Check</option>
+              <label className={fieldLabelClass}>{t.accounts.paymentMethod}</label>
+              <select className={fieldInputClass} value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}>
+                <option value="Cash">{tStatus('Cash')}</option>
+                <option value="Bank Transfer">{tStatus('Bank Transfer')}</option>
+                <option value="Mobile Banking">{tStatus('Mobile Banking')}</option>
+                <option value="Check">{tStatus('Check')}</option>
               </select>
             </div>
             <div>
-              <label className={fieldLabelClass}>Received From / Paid To</label>
-              <input
-                type="text"
-                className={fieldInputClass}
-                value={party}
-                onChange={(e) => setParty(e.target.value)}
-                placeholder="Person or entity name"
-              />
+              <label className={fieldLabelClass}>{t.accounts.party}</label>
+              <input type="text" className={fieldInputClass} value={party} onChange={(e) => setParty(e.target.value)} placeholder={t.accounts.partyPh} />
             </div>
           </div>
           <div>
-            <label className={fieldLabelClass}>Description</label>
-            <textarea
-              rows={2}
-              className={fieldInputClass}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Transaction details..."
-            />
+            <label className={fieldLabelClass}>{t.accounts.description}</label>
+            <textarea rows={2} className={fieldInputClass} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t.accounts.descriptionPh} />
           </div>
-          <button type="submit" className={primaryBtnClass}>Add Transaction</button>
+          <button type="submit" className={primaryBtnClass}>{t.accounts.submit}</button>
         </form>
       </SectionPanel>
 
-      <SectionPanel title="Cash Transaction History">
+      <SectionPanel title={t.accounts.historyTitle}>
         <TableToolbar
           searchValue={search}
           onSearchChange={setSearch}
-          searchPlaceholder="Search transactions..."
+          searchPlaceholder={t.accounts.searchPh}
           onExportPDF={() => handleExport('pdf')}
           onExportExcel={() => handleExport('excel')}
         />
@@ -346,22 +319,22 @@ export function AccountsView({ data, onAdd, onUpdate, onDelete, onNotify }: Acco
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
-                <th className="px-3 py-2.5 whitespace-nowrap">Date</th>
-                <th className="px-3 py-2.5">Type</th>
-                <th className="px-3 py-2.5">Category</th>
-                <th className="px-3 py-2.5 text-right whitespace-nowrap">Amount</th>
-                <th className="px-3 py-2.5 text-right whitespace-nowrap">Balance</th>
-                <th className="px-3 py-2.5">Party</th>
-                <th className="px-3 py-2.5">Method</th>
-                <th className="px-3 py-2.5">Description</th>
-                <th className="px-3 py-2.5 text-right">Actions</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">{t.common.date}</th>
+                <th className="px-3 py-2.5">{t.accounts.colType}</th>
+                <th className="px-3 py-2.5">{t.accounts.category}</th>
+                <th className="px-3 py-2.5 text-right whitespace-nowrap">{t.accounts.colAmount}</th>
+                <th className="px-3 py-2.5 text-right whitespace-nowrap">{t.accounts.colBalance}</th>
+                <th className="px-3 py-2.5">{t.accounts.party}</th>
+                <th className="px-3 py-2.5">{t.accounts.colMethod}</th>
+                <th className="px-3 py-2.5">{t.accounts.description}</th>
+                <th className="px-3 py-2.5 text-right">{t.common.actions}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {rowsWithBalance.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="py-10 text-center text-sm text-slate-500">
-                    No manual cash transactions yet.
+                    {t.accounts.empty}
                   </td>
                 </tr>
               ) : (
@@ -382,15 +355,15 @@ export function AccountsView({ data, onAdd, onUpdate, onDelete, onNotify }: Acco
                       {formatBDT(balance)}
                     </td>
                     <td className="px-3 py-2.5 text-slate-600">{tx.party || '-'}</td>
-                    <td className="px-3 py-2.5 text-slate-600 whitespace-nowrap">{tx.paymentMethod}</td>
+                    <td className="px-3 py-2.5 text-slate-600 whitespace-nowrap">{tStatus(tx.paymentMethod)}</td>
                     <td className="px-3 py-2.5 text-slate-500 max-w-[180px] truncate">{tx.description || '-'}</td>
                     <td className="px-3 py-2.5 text-right whitespace-nowrap">
                       <div className="inline-flex gap-1.5">
                         <button type="button" onClick={() => setEditing(tx)} className={smallEditBtnClass}>
-                          Edit
+                          {t.common.edit}
                         </button>
                         <button type="button" onClick={() => onDelete(tx.id)} className={smallDeleteBtnClass}>
-                          Delete
+                          {t.common.delete}
                         </button>
                       </div>
                     </td>
@@ -404,7 +377,7 @@ export function AccountsView({ data, onAdd, onUpdate, onDelete, onNotify }: Acco
 
       <EditRecordModal
         open={editing !== null}
-        title="Edit Cash Transaction"
+        title={t.accounts.editTitle}
         fields={editFields}
         onClose={() => setEditing(null)}
         onSave={(vals) => {
@@ -420,7 +393,7 @@ export function AccountsView({ data, onAdd, onUpdate, onDelete, onNotify }: Acco
             description: vals.description.trim(),
           });
           setEditing(null);
-          onNotify('Cash Transaction updated successfully.');
+          onNotify(t.toasts.cashUpdated);
         }}
       />
     </div>

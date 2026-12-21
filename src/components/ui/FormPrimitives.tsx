@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Download, FileSpreadsheet, Search } from 'lucide-react';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 export const fieldLabelClass = 'mb-1.5 text-xs font-medium text-slate-700';
 
@@ -57,6 +58,7 @@ export function TableToolbar({
   onExportExcel,
   extra,
 }: TableToolbarProps) {
+  const { t } = useLanguage();
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
       <div className="relative w-full max-w-sm">
@@ -73,11 +75,11 @@ export function TableToolbar({
         {extra}
         <button type="button" onClick={onExportPDF} className={secondaryBtnClass}>
           <Download className="h-3.5 w-3.5" />
-          Download PDF
+          {t.common.downloadPdf}
         </button>
         <button type="button" onClick={onExportExcel} className={secondaryBtnClass}>
           <FileSpreadsheet className="h-3.5 w-3.5" />
-          Download Excel
+          {t.common.downloadExcel}
         </button>
       </div>
     </div>
@@ -85,6 +87,7 @@ export function TableToolbar({
 }
 
 export function StatusText({ status }: { status: string }) {
+  const { tStatus } = useLanguage();
   const color =
     status === 'Paid' || status === 'Active' || status === 'Cash In'
       ? 'text-emerald-700 font-semibold'
@@ -92,5 +95,5 @@ export function StatusText({ status }: { status: string }) {
         ? 'text-red-700 font-semibold'
         : 'text-amber-700 font-semibold';
 
-  return <span className={`text-xs ${color}`}>{status}</span>;
+  return <span className={`text-xs ${color}`}>{tStatus(status)}</span>;
 }
