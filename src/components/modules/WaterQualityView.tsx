@@ -104,8 +104,8 @@ function WaterTrendChart({ records, metric, metricLabel }: TrendChartProps) {
       {
         label: metricLabel,
         data: values,
-        borderColor: '#0284c7',
-        backgroundColor: 'rgba(2, 132, 199, 0.08)',
+        borderColor: '#0f766e',
+        backgroundColor: 'rgba(15, 118, 110, 0.09)',
         pointBackgroundColor: pointColors,
         pointBorderColor: pointColors,
         pointRadius: 4.5,
@@ -171,7 +171,7 @@ function WaterTrendChart({ records, metric, metricLabel }: TrendChartProps) {
 
   if (series.length === 0) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-md border border-dashed border-slate-200 bg-slate-50 px-4 text-center text-xs text-slate-500">
+      <div className="flex h-64 items-center justify-center rounded-md border border-dashed border-[#d5deda] bg-[#f3f7f5] px-4 text-center text-xs text-slate-500">
         {t.water.trendEmpty}
       </div>
     );
@@ -704,7 +704,7 @@ export function WaterQualityView({
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+              <tr className="border-b border-[#d5deda] bg-[#f3f7f5] text-xs font-medium text-slate-600">
                 <th className="px-3 py-2.5 whitespace-nowrap">{t.common.date}</th>
                 <th className="px-3 py-2.5 text-right">pH</th>
                 <th className="px-3 py-2.5 text-right">Temp (°C)</th>
@@ -719,7 +719,7 @@ export function WaterQualityView({
                 <th className="px-3 py-2.5 text-right">{t.common.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#e5ece9]">
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={12} className="py-10 text-center text-sm text-slate-500">
@@ -731,7 +731,7 @@ export function WaterQualityView({
                   const rowAlerts = getWaterRecordAlerts(item);
                   const rowDanger = rowAlerts.some((a) => a.severity === 'danger');
                   return (
-                    <tr key={item.id} className="hover:bg-slate-50">
+                    <tr key={item.id} className="hover:bg-[#f2f6f4]">
                       <td className="px-3 py-2.5 font-mono text-xs tabular-nums whitespace-nowrap">
                         {item.date}
                       </td>

@@ -75,9 +75,9 @@ function GrowthTrendChart({ samples }: { samples: GrowthSampleRecord[] }) {
           {
             label: t.growth.avgWeightGrams,
             data: sorted.map((s) => s.avgWeightGrams),
-            borderColor: '#0284c7',
-            backgroundColor: 'rgba(2, 132, 199, 0.1)',
-            pointBackgroundColor: '#0284c7',
+            borderColor: '#0f766e',
+            backgroundColor: 'rgba(15, 118, 110, 0.1)',
+            pointBackgroundColor: '#0f766e',
             pointRadius: 4.5,
             pointHoverRadius: 6,
             tension: 0.3,
@@ -107,7 +107,7 @@ function GrowthTrendChart({ samples }: { samples: GrowthSampleRecord[] }) {
 
   if (sorted.length === 0) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-md border border-dashed border-slate-200 bg-slate-50 px-4 text-center text-xs text-slate-500">
+      <div className="flex h-64 items-center justify-center rounded-md border border-dashed border-[#d5deda] bg-[#f3f7f5] px-4 text-center text-xs text-slate-500">
         {t.growth.trendEmpty}
       </div>
     );
@@ -306,15 +306,15 @@ export function GrowthFcrView({ data, onAdd, onUpdate, onDelete, onNotify }: Gro
         ))}
       </datalist>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-5 py-3.5">
-        <label htmlFor="growth-pond-filter" className="text-sm font-medium text-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#d5deda] bg-white px-5 py-3.5">
+        <label htmlFor="growth-pond-filter" className="text-sm font-medium text-[#13221f]">
           {t.growth.pondFilterLabel}
         </label>
         <select
           id="growth-pond-filter"
           value={pondFilter}
           onChange={(e) => setPondFilter(e.target.value)}
-          className="w-full max-w-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/20"
+          className="w-full max-w-xs rounded-xl border border-[#ccd7d2] bg-white px-3 py-2 text-sm text-[#13221f] focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15"
         >
           <option value="">{t.growth.allPonds}</option>
           {pondOptions.map((pn) => (
@@ -547,7 +547,7 @@ export function GrowthFcrView({ data, onAdd, onUpdate, onDelete, onNotify }: Gro
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+              <tr className="border-b border-[#d5deda] bg-[#f3f7f5] text-xs font-medium text-slate-600">
                 <th className="px-3 py-2.5 whitespace-nowrap">{t.common.date}</th>
                 <th className="px-3 py-2.5 whitespace-nowrap">{t.common.pondTank}</th>
                 <th className="px-3 py-2.5 whitespace-nowrap">{t.common.species}</th>
@@ -565,7 +565,7 @@ export function GrowthFcrView({ data, onAdd, onUpdate, onDelete, onNotify }: Gro
                 <th className="px-3 py-2.5 text-right">{t.common.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#e5ece9]">
               {tableRows.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="py-10 text-center text-sm text-slate-500">
@@ -578,7 +578,7 @@ export function GrowthFcrView({ data, onAdd, onUpdate, onDelete, onNotify }: Gro
                     s.totalFishCount ?? (summary.fishCount > 0 ? summary.fishCount : null);
                   const rowBiomass = rowCount ? (rowCount * s.avgWeightGrams) / 1000 : null;
                   return (
-                    <tr key={s.id} className="hover:bg-slate-50">
+                    <tr key={s.id} className="hover:bg-[#f2f6f4]">
                       <td className="px-3 py-2.5 font-mono text-xs tabular-nums whitespace-nowrap">
                         {s.date}
                       </td>
@@ -597,7 +597,7 @@ export function GrowthFcrView({ data, onAdd, onUpdate, onDelete, onNotify }: Gro
                       <td className="px-3 py-2.5 text-right font-mono text-xs tabular-nums text-slate-600">
                         {(s.avgWeightGrams / 1000).toFixed(3)}
                       </td>
-                      <td className="px-3 py-2.5 text-right font-mono text-xs font-medium tabular-nums text-sky-700">
+                      <td className="px-3 py-2.5 text-right font-mono text-xs font-medium tabular-nums text-teal-700">
                         {rowBiomass !== null ? rowBiomass.toFixed(1) : '-'}
                       </td>
                       <td className="px-3 py-2.5 text-slate-500">{s.notes || '-'}</td>

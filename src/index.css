@@ -1,35 +1,54 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Manrope", "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
   html,
   body {
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #f3f6f4;
+    color: #13221f;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
   }
 
   input,
   select,
   textarea {
     background-color: #ffffff;
-    color: #0f172a;
+    color: #13221f;
   }
 
   :focus-visible {
-    outline: 2px solid #0284c7;
+    outline: 2px solid #0f766e;
     outline-offset: 2px;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Subtle organic water-grid backdrop for the Dashboard overview hero */
+.hero-aquaculture-surface {
+  background-color: #0e2a26;
+  background-image:
+    radial-gradient(ellipse 80% 70% at 88% 15%, rgba(20, 184, 166, 0.22), transparent 60%),
+    radial-gradient(ellipse 60% 60% at 10% 90%, rgba(16, 185, 129, 0.14), transparent 60%),
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: auto, auto, 32px 32px, 32px 32px;
 }
 
 @media (prefers-reduced-motion: reduce) {

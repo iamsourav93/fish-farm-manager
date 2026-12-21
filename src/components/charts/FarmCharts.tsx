@@ -40,6 +40,16 @@ Chart.register(
   Tooltip
 );
 
+const PALETTE = {
+  teal: '#0f766e',
+  emerald: '#059669',
+  amber: '#d97706',
+  crimson: '#b91c1c',
+  sage: '#3f7c72',
+  moss: '#4d7c0f',
+  slate: '#475569',
+};
+
 interface ChartCardProps {
   title: string;
   config: ChartConfiguration | null;
@@ -77,15 +87,17 @@ function ChartCard({ title, config, emptyMessage, heightClass = 'h-64' }: ChartC
   }, [config]);
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-5">
-      <h3 className="mb-4 text-sm font-semibold text-slate-900">{title}</h3>
+    <div className="rounded-xl border border-[#d5deda] bg-white p-5 transition-colors hover:border-[#b2c4bd]">
+      <h3 className="mb-4 font-display text-sm font-semibold tracking-tight text-[#13221f]">
+        {title}
+      </h3>
       {config ? (
         <div className={`relative w-full ${heightClass}`}>
           <canvas ref={canvasRef} />
         </div>
       ) : (
         <div
-          className={`flex ${heightClass} items-center justify-center rounded-md border border-dashed border-slate-200 bg-slate-50 px-4 text-center text-xs text-slate-500`}
+          className={`flex ${heightClass} items-center justify-center rounded-lg border border-dashed border-[#cfd9d5] bg-[#f6f9f7] px-4 text-center text-xs text-[#5d726c]`}
         >
           {emptyMessage}
         </div>
@@ -113,7 +125,7 @@ export function FarmCharts({ data }: FarmChartsProps) {
             datasets: [
               {
                 data: [liveFishPieces, totalDeadCount],
-                backgroundColor: ['#059669', '#dc2626'],
+                backgroundColor: [PALETTE.teal, PALETTE.crimson],
                 borderWidth: 0,
               },
             ],
@@ -145,16 +157,16 @@ export function FarmCharts({ data }: FarmChartsProps) {
               {
                 label: t.dashboard.legendSales,
                 data: monthly.sales,
-                borderColor: '#059669',
-                backgroundColor: 'rgba(5, 150, 105, 0.1)',
+                borderColor: PALETTE.teal,
+                backgroundColor: 'rgba(15, 118, 110, 0.12)',
                 tension: 0.35,
                 fill: true,
               },
               {
                 label: t.dashboard.legendExpenses,
                 data: monthly.expenses,
-                borderColor: '#dc2626',
-                backgroundColor: 'rgba(220, 38, 38, 0.08)',
+                borderColor: PALETTE.crimson,
+                backgroundColor: 'rgba(185, 28, 28, 0.08)',
                 tension: 0.35,
                 fill: true,
               },
@@ -183,7 +195,14 @@ export function FarmCharts({ data }: FarmChartsProps) {
             datasets: [
               {
                 data: Object.values(speciesMap),
-                backgroundColor: ['#0284c7', '#059669', '#d97706', '#dc2626', '#4f46e5', '#0d9488'],
+                backgroundColor: [
+                  PALETTE.teal,
+                  PALETTE.emerald,
+                  PALETTE.amber,
+                  PALETTE.sage,
+                  PALETTE.moss,
+                  PALETTE.crimson,
+                ],
                 borderWidth: 0,
               },
             ],
@@ -204,7 +223,14 @@ export function FarmCharts({ data }: FarmChartsProps) {
             datasets: [
               {
                 data: invEntries.map((e) => e.total),
-                backgroundColor: ['#0284c7', '#059669', '#d97706', '#dc2626', '#4f46e5', '#0d9488'],
+                backgroundColor: [
+                  PALETTE.teal,
+                  PALETTE.emerald,
+                  PALETTE.amber,
+                  PALETTE.sage,
+                  PALETTE.moss,
+                  PALETTE.slate,
+                ],
                 borderWidth: 0,
               },
             ],
@@ -228,8 +254,8 @@ export function FarmCharts({ data }: FarmChartsProps) {
               {
                 label: t.common.amountBdt,
                 data: Object.values(categoryTotals),
-                backgroundColor: '#0284c7',
-                borderRadius: 4,
+                backgroundColor: PALETTE.teal,
+                borderRadius: 5,
               },
             ],
           },
@@ -250,20 +276,20 @@ export function FarmCharts({ data }: FarmChartsProps) {
               {
                 label: t.dashboard.legendRevenue,
                 data: monthly.sales,
-                backgroundColor: '#059669',
-                borderRadius: 3,
+                backgroundColor: PALETTE.emerald,
+                borderRadius: 4,
               },
               {
                 label: t.dashboard.legendExpenses,
                 data: monthly.expenses,
-                backgroundColor: '#dc2626',
-                borderRadius: 3,
+                backgroundColor: PALETTE.crimson,
+                borderRadius: 4,
               },
               {
                 label: t.dashboard.legendProfit,
                 data: monthly.profit,
-                backgroundColor: '#0284c7',
-                borderRadius: 3,
+                backgroundColor: PALETTE.teal,
+                borderRadius: 4,
               },
             ],
           },

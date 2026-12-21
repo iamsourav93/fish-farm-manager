@@ -161,7 +161,7 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-[#f3f6f4] text-[#13221f]">
       <Sidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -172,22 +172,22 @@ export default function App() {
       />
 
       <div className="flex min-h-screen flex-col lg:pl-64">
-        <header className="no-print sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
+        <header className="no-print sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-[#d5deda] bg-[#f3f6f4]/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label={t.common.openMenu}
-              className="rounded-lg border border-slate-200 p-2 text-slate-700 hover:bg-slate-100 lg:hidden"
+              className="rounded-xl border border-[#cbd6d1] bg-white p-2 text-[#1f332f] transition-colors hover:bg-[#eff3f1] lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div className="min-w-0">
-              <h1 className="truncate text-lg font-semibold leading-tight tracking-tight text-slate-900 sm:text-xl">
+              <h1 className="truncate font-display text-lg font-bold leading-tight tracking-tight text-[#13221f] sm:text-xl">
                 {t.titles[activeTab]}
               </h1>
               {activeTab === 'dashboard' && (
-                <p className="mt-0.5 text-xs font-medium leading-tight text-slate-500 tabular-nums">
+                <p className="mt-0.5 text-xs font-medium leading-tight text-[#5b706a] tabular-nums">
                   {currentDateLabel}
                 </p>
               )}
@@ -196,17 +196,17 @@ export default function App() {
 
           <div className="flex items-center gap-2.5 shrink-0">
             <div
-              className="inline-flex items-center rounded-lg bg-slate-100 p-0.5"
+              className="inline-flex items-center rounded-xl bg-[#e3ebe7] p-0.5"
               role="group"
               aria-label="Language switch"
             >
               <button
                 type="button"
                 onClick={() => setLang('en')}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`rounded-[10px] px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
                   lang === 'en'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-[#13221f] shadow-xs'
+                    : 'text-[#4e635d] hover:text-[#13221f]'
                 }`}
               >
                 EN
@@ -214,10 +214,10 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setLang('bn')}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`rounded-[10px] px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
                   lang === 'bn'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-[#13221f] shadow-xs'
+                    : 'text-[#4e635d] hover:text-[#13221f]'
                 }`}
               >
                 বাংলা
@@ -229,7 +229,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActiveTab('reports')}
-              className="hidden rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap sm:inline-flex"
+              className="hidden rounded-xl border border-[#cbd6d1] bg-white px-3.5 py-2 text-xs font-medium text-[#223632] transition-colors hover:bg-[#eff3f1] whitespace-nowrap sm:inline-flex"
             >
               {t.nav.backupReportsBtn}
             </button>

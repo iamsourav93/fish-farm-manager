@@ -270,7 +270,7 @@ export function LeaseView({ records, onAdd, onUpdate, onDelete, onNotify }: Leas
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+                <tr className="border-b border-[#d5deda] bg-[#f3f7f5] text-xs font-medium text-slate-600">
                   <th className="px-3 py-2.5">{t.lease.colLeasors}</th>
                   <th className="px-3 py-2.5 text-right">{t.lease.colPendingCount}</th>
                   <th className="px-3 py-2.5 text-right whitespace-nowrap">{t.lease.colCost}</th>
@@ -278,9 +278,9 @@ export function LeaseView({ records, onAdd, onUpdate, onDelete, onNotify }: Leas
                   <th className="px-3 py-2.5 text-right whitespace-nowrap">{t.lease.colDue}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#e5ece9]">
                 {leasorDues.map((row) => (
-                  <tr key={row.name} className="hover:bg-slate-50">
+                  <tr key={row.name} className="hover:bg-[#f2f6f4]">
                     <td className="px-3 py-2.5 font-medium text-slate-900">{row.name}</td>
                     <td className="px-3 py-2.5 text-right font-mono text-xs tabular-nums">
                       {row.pendingCount}
@@ -392,7 +392,7 @@ export function LeaseView({ records, onAdd, onUpdate, onDelete, onNotify }: Leas
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 border-t border-slate-200 pt-5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 border-t border-[#d5deda] pt-5 md:grid-cols-2">
             <div>
               <div className="mb-2 flex items-center justify-between">
                 <span className="text-xs font-semibold text-slate-800">{t.lease.leasorNames}</span>
@@ -492,7 +492,7 @@ export function LeaseView({ records, onAdd, onUpdate, onDelete, onNotify }: Leas
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+              <tr className="border-b border-[#d5deda] bg-[#f3f7f5] text-xs font-medium text-slate-600">
                 <th className="px-3 py-2.5 whitespace-nowrap">{t.lease.startDate}</th>
                 <th className="px-3 py-2.5 whitespace-nowrap">{t.lease.endDate}</th>
                 <th className="px-3 py-2.5">{t.lease.colPond}</th>
@@ -505,7 +505,7 @@ export function LeaseView({ records, onAdd, onUpdate, onDelete, onNotify }: Leas
                 <th className="px-3 py-2.5 text-right">{t.common.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#e5ece9]">
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="py-10 text-center text-sm text-slate-500">
@@ -516,7 +516,7 @@ export function LeaseView({ records, onAdd, onUpdate, onDelete, onNotify }: Leas
                 filtered.map((item) => {
                   const { paid, due } = getPaidAndDue(item.cost, item.paidAmount, item.paymentStatus);
                   return (
-                    <tr key={item.id} className="hover:bg-slate-50">
+                    <tr key={item.id} className="hover:bg-[#f2f6f4]">
                       <td className="px-3 py-2.5 font-mono text-xs tabular-nums whitespace-nowrap">{item.startDate}</td>
                       <td className="px-3 py-2.5 font-mono text-xs tabular-nums whitespace-nowrap">{item.endDate || '-'}</td>
                       <td className="px-3 py-2.5 font-medium text-slate-900">{item.pondName}</td>
@@ -584,7 +584,7 @@ export function LeaseView({ records, onAdd, onUpdate, onDelete, onNotify }: Leas
       >
         {paying && payingMeta && (
           <form id="pay-lease-due-form" onSubmit={handleConfirmPay} className="space-y-4">
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 space-y-1">
+            <div className="rounded-lg border border-[#d5deda] bg-[#f3f7f5] p-3 text-xs text-slate-700 space-y-1">
               <div className="flex justify-between">
                 <span>{t.lease.colPond}</span>
                 <span className="font-semibold text-slate-900">{paying.pondName}</span>
@@ -597,7 +597,7 @@ export function LeaseView({ records, onAdd, onUpdate, onDelete, onNotify }: Leas
                 <span>{t.lease.colPaid}</span>
                 <span className="font-mono text-emerald-700 tabular-nums">{formatBDT(payingMeta.paid)}</span>
               </div>
-              <div className="flex justify-between border-t border-slate-200 pt-1 font-semibold">
+              <div className="flex justify-between border-t border-[#d5deda] pt-1 font-semibold">
                 <span>{t.lease.dueAmount}</span>
                 <span className="font-mono text-amber-700 tabular-nums">{formatBDT(payingMeta.due)}</span>
               </div>

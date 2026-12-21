@@ -36,13 +36,13 @@ export function exportRowsAsPrintableHTML(
 <meta charset="utf-8" />
 <title>${escapeHtml(title)}</title>
 <style>
-  body { font-family: Arial, sans-serif; margin: 24px; color: #0f172a; }
-  h2 { color: #0f2744; margin-bottom: 4px; }
-  p { color: #475569; font-size: 12px; margin-bottom: 16px; }
+  body { font-family: Arial, sans-serif; margin: 24px; color: #13221f; }
+  h2 { color: #0e2a26; margin-bottom: 4px; }
+  p { color: #586d67; font-size: 12px; margin-bottom: 16px; }
   table { border-collapse: collapse; width: 100%; font-size: 12px; }
-  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
-  th { background-color: #0f2744; color: #ffffff; font-weight: 600; }
-  tr:nth-child(even) { background-color: #f8fafc; }
+  th, td { border: 1px solid #d5deda; padding: 8px 10px; text-align: left; }
+  th { background-color: #0e2a26; color: #ffffff; font-weight: 600; }
+  tr:nth-child(even) { background-color: #f3f6f4; }
 </style>
 </head>
 <body>

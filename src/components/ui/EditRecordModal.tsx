@@ -60,14 +60,14 @@ export function EditRecordModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+            className="rounded-xl border border-[#cbd6d1] bg-white px-4 py-2 text-sm font-medium text-[#223632] transition-colors hover:bg-[#eff3f1]"
           >
             {t.common.cancel}
           </button>
           <button
             type="submit"
             form="edit-record-form"
-            className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-sky-700"
+            className="rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
           >
             {t.common.saveChanges}
           </button>

@@ -239,7 +239,7 @@ export function InventoryView({
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+              <tr className="border-b border-[#d5deda] bg-[#f3f7f5] text-xs font-medium text-slate-600">
                 <th className="px-3 py-2.5">{t.common.date}</th>
                 <th className="px-3 py-2.5">{t.common.pondTank}</th>
                 <th className="px-3 py-2.5">{t.common.species}</th>
@@ -250,7 +250,7 @@ export function InventoryView({
                 <th className="px-3 py-2.5 text-right">{t.common.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#e5ece9]">
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-10 text-center text-sm text-slate-500">
@@ -259,7 +259,7 @@ export function InventoryView({
                 </tr>
               ) : (
                 filtered.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-50">
+                  <tr key={item.id} className="hover:bg-[#f2f6f4]">
                     <td className="px-3 py-2.5 font-mono text-xs tabular-nums whitespace-nowrap">{item.date}</td>
                     <td className="px-3 py-2.5 text-slate-600 whitespace-nowrap">{item.pond || '-'}</td>
                     <td className="px-3 py-2.5 font-medium text-slate-900">{item.species}</td>

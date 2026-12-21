@@ -289,7 +289,7 @@ export function SalesView({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+                <tr className="border-b border-[#d5deda] bg-[#f3f7f5] text-xs font-medium text-slate-600">
                   <th className="px-3 py-2.5">{t.sales.customerName}</th>
                   <th className="px-3 py-2.5 text-right">{t.sales.colPendingCount}</th>
                   <th className="px-3 py-2.5 text-right whitespace-nowrap">{t.sales.colTotal}</th>
@@ -297,9 +297,9 @@ export function SalesView({
                   <th className="px-3 py-2.5 text-right whitespace-nowrap">{t.sales.colDue}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#e5ece9]">
                 {customerDues.map((row) => (
-                  <tr key={row.name} className="hover:bg-slate-50">
+                  <tr key={row.name} className="hover:bg-[#f2f6f4]">
                     <td className="px-3 py-2.5 font-medium text-slate-900">{row.name}</td>
                     <td className="px-3 py-2.5 text-right font-mono text-xs tabular-nums">
                       {row.pendingCount}
@@ -436,7 +436,7 @@ export function SalesView({
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+              <tr className="border-b border-[#d5deda] bg-[#f3f7f5] text-xs font-medium text-slate-600">
                 <th className="px-3 py-2.5 whitespace-nowrap">{t.common.date}</th>
                 <th className="px-3 py-2.5">{t.common.pondTank}</th>
                 <th className="px-3 py-2.5">{t.sales.customerName}</th>
@@ -449,7 +449,7 @@ export function SalesView({
                 <th className="px-3 py-2.5 text-right">{t.common.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#e5ece9]">
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="py-10 text-center text-sm text-slate-500">
@@ -460,7 +460,7 @@ export function SalesView({
                 filtered.map((item) => {
                   const { paid, due } = getPaidAndDue(item.total, item.paidAmount, item.payment);
                   return (
-                    <tr key={item.id} className="hover:bg-slate-50">
+                    <tr key={item.id} className="hover:bg-[#f2f6f4]">
                       <td className="px-3 py-2.5 font-mono text-xs tabular-nums whitespace-nowrap">{item.date}</td>
                       <td className="px-3 py-2.5 text-slate-600 whitespace-nowrap">{item.pond || '-'}</td>
                       <td className="px-3 py-2.5">
@@ -531,7 +531,7 @@ export function SalesView({
       >
         {collecting && collectingMeta && (
           <form id="collect-due-form" onSubmit={handleConfirmCollect} className="space-y-4">
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 space-y-1">
+            <div className="rounded-lg border border-[#d5deda] bg-[#f3f7f5] p-3 text-xs text-slate-700 space-y-1">
               <div className="flex justify-between">
                 <span>{t.sales.customerName}</span>
                 <span className="font-semibold text-slate-900">{collecting.customer}</span>
@@ -544,7 +544,7 @@ export function SalesView({
                 <span>{t.sales.colPaid}</span>
                 <span className="font-mono text-emerald-700 tabular-nums">{formatBDT(collectingMeta.paid)}</span>
               </div>
-              <div className="flex justify-between border-t border-slate-200 pt-1 font-semibold">
+              <div className="flex justify-between border-t border-[#d5deda] pt-1 font-semibold">
                 <span>{t.sales.dueAmount}</span>
                 <span className="font-mono text-amber-700 tabular-nums">{formatBDT(collectingMeta.due)}</span>
               </div>

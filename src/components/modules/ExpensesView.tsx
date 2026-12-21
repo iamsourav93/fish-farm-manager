@@ -166,7 +166,7 @@ export function ExpensesView({ records, onAddMany, onUpdate, onDelete, onNotify 
             <input type="date" required className={fieldInputClass} value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
 
-          <div className="border-t border-slate-200 pt-4">
+          <div className="border-t border-[#d5deda] pt-4">
             <div className="mb-3 flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-800">{t.expenses.itemsTitle}</span>
               <button
@@ -187,7 +187,7 @@ export function ExpensesView({ records, onAddMany, onUpdate, onDelete, onNotify 
               {draftItems.map((item) => (
                 <div
                   key={item.key}
-                  className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:grid-cols-12 sm:items-end"
+                  className="grid grid-cols-1 gap-3 rounded-lg border border-[#d5deda] bg-[#f3f7f5] p-3 sm:grid-cols-12 sm:items-end"
                 >
                   <div className="sm:col-span-4">
                     <label className={fieldLabelClass}>{t.expenses.category}</label>
@@ -280,7 +280,7 @@ export function ExpensesView({ records, onAddMany, onUpdate, onDelete, onNotify 
           </div>
           <div>
             <label className={fieldLabelClass}>{t.expenses.monthTotal}</label>
-            <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-sm font-semibold text-slate-900 tabular-nums">
+            <div className="rounded-lg border border-[#d5deda] bg-[#f3f7f5] px-3 py-2 font-mono text-sm font-semibold text-slate-900 tabular-nums">
               {formatBDT(monthSummary.total)}
             </div>
           </div>
@@ -289,7 +289,7 @@ export function ExpensesView({ records, onAddMany, onUpdate, onDelete, onNotify 
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+              <tr className="border-b border-[#d5deda] bg-[#f3f7f5] text-xs font-medium text-slate-600">
                 <th className="px-3 py-2.5">{t.common.slNo}</th>
                 <th className="px-3 py-2.5">{t.expenses.colDescription}</th>
                 <th className="px-3 py-2.5 text-right">{t.expenses.colExpenditure}</th>
@@ -297,7 +297,7 @@ export function ExpensesView({ records, onAddMany, onUpdate, onDelete, onNotify 
                 <th className="px-3 py-2.5 text-right">{t.common.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#e5ece9]">
               {monthSummary.rows.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="py-8 text-center text-sm text-slate-500">
@@ -307,7 +307,7 @@ export function ExpensesView({ records, onAddMany, onUpdate, onDelete, onNotify 
               ) : (
                 <>
                   {monthSummary.rows.map((row) => (
-                    <tr key={row.category} className="hover:bg-slate-50">
+                    <tr key={row.category} className="hover:bg-[#f2f6f4]">
                       <td className="px-3 py-2.5 font-mono text-xs tabular-nums">{row.slNo}</td>
                       <td className="px-3 py-2.5 font-medium text-slate-900">{row.category}</td>
                       <td className="px-3 py-2.5 text-right font-mono text-xs tabular-nums">{formatBDT(row.amount)}</td>
@@ -343,7 +343,7 @@ export function ExpensesView({ records, onAddMany, onUpdate, onDelete, onNotify 
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+              <tr className="border-b border-[#d5deda] bg-[#f3f7f5] text-xs font-medium text-slate-600">
                 <th className="px-3 py-2.5">{t.common.date}</th>
                 <th className="px-3 py-2.5">{t.expenses.category}</th>
                 <th className="px-3 py-2.5">{t.expenses.subCategory}</th>
@@ -352,7 +352,7 @@ export function ExpensesView({ records, onAddMany, onUpdate, onDelete, onNotify 
                 <th className="px-3 py-2.5 text-right">{t.common.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#e5ece9]">
               {filteredAll.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-10 text-center text-sm text-slate-500">
@@ -361,7 +361,7 @@ export function ExpensesView({ records, onAddMany, onUpdate, onDelete, onNotify 
                 </tr>
               ) : (
                 filteredAll.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-50">
+                  <tr key={item.id} className="hover:bg-[#f2f6f4]">
                     <td className="px-3 py-2.5 font-mono text-xs tabular-nums whitespace-nowrap">{item.date}</td>
                     <td className="px-3 py-2.5 font-medium text-slate-900">{item.category}</td>
                     <td className="px-3 py-2.5 text-slate-600">{item.subCategory || '-'}</td>
@@ -397,7 +397,7 @@ export function ExpensesView({ records, onAddMany, onUpdate, onDelete, onNotify 
           </button>
         }
       >
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-[#e5ece9]">
           {categoryDetailItems.map((exp, idx) => (
             <div key={exp.id} className="flex items-start justify-between gap-4 py-2.5 text-sm">
               <div>

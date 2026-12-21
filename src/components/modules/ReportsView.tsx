@@ -118,7 +118,7 @@ function PeriodSummaryChart({ rows, title }: PeriodChartProps) {
           {
             label: t.dashboard.legendProfit,
             data: rows.map((r) => r.profit),
-            backgroundColor: '#0284c7',
+            backgroundColor: '#0f766e',
             borderRadius: 3,
           },
         ],
@@ -150,7 +150,7 @@ function PeriodSummaryChart({ rows, title }: PeriodChartProps) {
   if (rows.length === 0) return null;
 
   return (
-    <div className="mb-6 rounded-lg border border-slate-200 bg-slate-50/40 p-4">
+    <div className="mb-6 rounded-xl border border-[#d5deda] bg-[#f6f9f7] p-4">
       <h4 className="mb-3 text-xs font-semibold text-slate-700">{title}</h4>
       <div className="relative h-64 w-full">
         <canvas ref={canvasRef} />
@@ -197,7 +197,7 @@ function PondProfitChart({ rows, title, unassignedLabel }: PondProfitChartProps)
           {
             label: t.dashboard.legendProfit,
             data: rows.map((r) => r.netProfit),
-            backgroundColor: '#0284c7',
+            backgroundColor: '#0f766e',
             borderRadius: 3,
           },
         ],
@@ -229,7 +229,7 @@ function PondProfitChart({ rows, title, unassignedLabel }: PondProfitChartProps)
   if (rows.length === 0) return null;
 
   return (
-    <div className="mb-6 rounded-lg border border-slate-200 bg-slate-50/40 p-4">
+    <div className="mb-6 rounded-lg border border-[#d5deda] bg-[#f6f9f7] p-4">
       <h4 className="mb-3 text-xs font-semibold text-slate-700">{title}</h4>
       <div className="relative h-64 w-full">
         <canvas ref={canvasRef} />
@@ -468,7 +468,7 @@ export function ReportsView({
     <div className="space-y-6">
       <ReminderBanner data={data} onNavigateTab={onNavigateTab} />
 
-      <div className="hidden border-b border-slate-300 pb-3 print:block">
+      <div className="hidden border-b border-[#ccd7d2] pb-3 print:block">
         <h2 className="text-lg font-bold text-slate-900">{t.titles.reports}</h2>
         <p className="text-xs text-slate-600">{rangeSummaryText}</p>
       </div>
@@ -554,8 +554,8 @@ export function ReportsView({
                     onClick={() => applyPreset(preset.id)}
                     className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap ${
                       activePreset === preset.id
-                        ? 'border-sky-600 bg-sky-50 text-sky-800'
-                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                        ? 'border-teal-700 bg-teal-50 text-teal-800'
+                        : 'border-[#ccd7d2] bg-white text-[#354c46] hover:bg-[#f2f6f4]'
                     }`}
                   >
                     {preset.label}
@@ -603,7 +603,7 @@ export function ReportsView({
 
         <div className="mt-6">
           <h4 className="mb-3 text-sm font-semibold text-slate-900">{t.reports.expenseBreakdown}</h4>
-          <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+          <div className="divide-y divide-[#e5ece9] rounded-lg border border-[#d5deda]">
             {[
               { label: t.reports.fishPurchase, value: formatBDT(finance.inventoryCost), recovery: false },
               { label: t.reports.feedCost, value: formatBDT(finance.feedingCost), recovery: false },
@@ -693,7 +693,7 @@ export function ReportsView({
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+                  <tr className="border-b border-[#d5deda] bg-[#f3f7f5] text-xs font-medium text-slate-600">
                     <th className="px-3 py-2.5 whitespace-nowrap">{t.reports.colPeriod}</th>
                     <th className="px-3 py-2.5 text-right whitespace-nowrap">{t.reports.colSales}</th>
                     <th className="px-3 py-2.5 text-right whitespace-nowrap">
@@ -709,9 +709,9 @@ export function ReportsView({
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#e5ece9]">
                   {periodRows.map((row) => (
-                    <tr key={row.period} className="hover:bg-slate-50">
+                    <tr key={row.period} className="hover:bg-[#f2f6f4]">
                       <td className="px-3 py-2.5 font-mono text-xs font-semibold text-slate-900 whitespace-nowrap">
                         {row.period}
                       </td>
@@ -745,7 +745,7 @@ export function ReportsView({
                   ))}
                 </tbody>
                 <tfoot>
-                  <tr className="border-t-2 border-slate-200 bg-slate-50 font-semibold">
+                  <tr className="border-t-2 border-[#d5deda] bg-[#f3f7f5] font-semibold">
                     <td className="px-3 py-2.5 text-xs text-slate-900">{t.common.total}</td>
                     <td className="px-3 py-2.5 text-right font-mono text-xs tabular-nums text-emerald-700 whitespace-nowrap">
                       {formatBDT(periodTotals.sales)}
@@ -809,7 +809,7 @@ export function ReportsView({
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+                  <tr className="border-b border-[#d5deda] bg-[#f3f7f5] text-xs font-medium text-slate-600">
                     <th className="px-3 py-2.5 whitespace-nowrap">{t.reports.colPond}</th>
                     <th className="px-3 py-2.5 text-right whitespace-nowrap">{t.reports.colLiveFish}</th>
                     <th className="px-3 py-2.5 text-right whitespace-nowrap">{t.reports.colSales}</th>
@@ -821,9 +821,9 @@ export function ReportsView({
                     <th className="px-3 py-2.5 text-right whitespace-nowrap">{t.reports.colNetProfitLoss}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#e5ece9]">
                   {pondRows.map((row) => (
-                    <tr key={row.key} className="hover:bg-slate-50">
+                    <tr key={row.key} className="hover:bg-[#f2f6f4]">
                       <td className="px-3 py-2.5 font-medium text-slate-900 whitespace-nowrap">
                         {row.isUnassigned ? (
                           <span className="text-slate-500 italic">{t.common.unassignedPond}</span>
@@ -863,7 +863,7 @@ export function ReportsView({
                   ))}
                 </tbody>
                 <tfoot>
-                  <tr className="border-t-2 border-slate-200 bg-slate-50 font-semibold">
+                  <tr className="border-t-2 border-[#d5deda] bg-[#f3f7f5] font-semibold">
                     <td className="px-3 py-2.5 text-xs text-slate-900">{t.common.total}</td>
                     <td className="px-3 py-2.5 text-right font-mono text-xs tabular-nums text-slate-900 whitespace-nowrap">
                       {pondTotals.livePc.toFixed(0)} / {pondTotals.liveKg.toFixed(2)} {tStatus('kg')}
@@ -908,16 +908,16 @@ export function ReportsView({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+                <tr className="border-b border-[#d5deda] bg-[#f3f7f5] text-xs font-medium text-slate-600">
                   <th className="px-3 py-2.5">{t.common.species}</th>
                   <th className="px-3 py-2.5 text-right">{t.reports.colTotalWeight}</th>
                   <th className="px-3 py-2.5 text-right">{t.reports.colTotalPieces}</th>
                   <th className="px-3 py-2.5 text-right">{t.reports.colTotalCost}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#e5ece9]">
                 {speciesSummary.map((item) => (
-                  <tr key={item.species} className="hover:bg-slate-50">
+                  <tr key={item.species} className="hover:bg-[#f2f6f4]">
                     <td className="px-3 py-2.5 font-medium text-slate-900">{item.species}</td>
                     <td className="px-3 py-2.5 text-right font-mono text-xs tabular-nums">
                       {item.totalKg.toFixed(2)} {tStatus('kg')}
@@ -943,7 +943,7 @@ export function ReportsView({
               type="file"
               accept=".json"
               onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
-              className="text-sm text-slate-600 file:mr-3 file:rounded-lg file:border file:border-slate-300 file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-50"
+              className="text-sm text-slate-600 file:mr-3 file:rounded-lg file:border file:border-[#ccd7d2] file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-[#f3f7f5]"
             />
             <button type="button" onClick={handleImportClick} className={primaryBtnClass}>
               <Upload className="h-4 w-4" />

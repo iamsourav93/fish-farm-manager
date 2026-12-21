@@ -19,8 +19,8 @@ export default defineConfig(() => {
           short_name: 'FishFarm',
           description:
             'Offline fish farm management system for tracking ponds, inventory, feeding, water quality, health, mortality, leases, expenses, investments, accounts, sales, equipment, and reports.',
-          theme_color: '#0f2744',
-          background_color: '#f8fafc',
+          theme_color: '#0e2a26',
+          background_color: '#f3f6f4',
           display: 'standalone',
           start_url: '/',
           scope: '/',

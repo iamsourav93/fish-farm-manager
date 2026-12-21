@@ -312,7 +312,7 @@ export function FeedingView({
                 const v = parseFloat(e.target.value);
                 if (Number.isFinite(v) && v >= 0) onUpdateThreshold(v);
               }}
-              className="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono tabular-nums text-slate-900 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/20"
+              className="w-20 rounded-xl border border-[#ccd7d2] bg-white px-2.5 py-1.5 text-xs font-mono tabular-nums text-[#13221f] focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15"
             />
           </div>
         }
@@ -349,7 +349,7 @@ export function FeedingView({
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+                  <tr className="border-b border-[#d5deda] bg-[#f3f7f5] text-xs font-medium text-slate-600">
                     <th className="px-3 py-2.5 whitespace-nowrap">{t.feeding.feedType}</th>
                     <th className="px-3 py-2.5 text-right whitespace-nowrap">
                       {t.feeding.colPurchased}
@@ -366,9 +366,9 @@ export function FeedingView({
                     <th className="px-3 py-2.5 whitespace-nowrap">{t.feeding.colStatus}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#e5ece9]">
                   {stock.items.map((item) => (
-                    <tr key={item.key} className="hover:bg-slate-50">
+                    <tr key={item.key} className="hover:bg-[#f2f6f4]">
                       <td className="px-3 py-2.5 font-medium text-slate-900 whitespace-nowrap">
                         {item.feedType}
                       </td>
@@ -410,7 +410,7 @@ export function FeedingView({
 
           <form
             onSubmit={handlePurchaseSubmit}
-            className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-4"
+            className="rounded-lg border border-[#d5deda] bg-[#f4f8f6] p-4 space-y-4"
           >
             <h4 className="text-sm font-semibold text-slate-900">{t.feeding.addPurchaseTitle}</h4>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -602,7 +602,7 @@ export function FeedingView({
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+              <tr className="border-b border-[#d5deda] bg-[#f3f7f5] text-xs font-medium text-slate-600">
                 <th className="px-3 py-2.5">{t.common.date}</th>
                 <th className="px-3 py-2.5">{t.feeding.colPond}</th>
                 <th className="px-3 py-2.5">{t.feeding.feedType}</th>
@@ -612,7 +612,7 @@ export function FeedingView({
                 <th className="px-3 py-2.5 text-right">{t.common.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#e5ece9]">
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-10 text-center text-sm text-slate-500">
@@ -621,7 +621,7 @@ export function FeedingView({
                 </tr>
               ) : (
                 filtered.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-50">
+                  <tr key={item.id} className="hover:bg-[#f2f6f4]">
                     <td className="px-3 py-2.5 font-mono text-xs tabular-nums whitespace-nowrap">
                       {item.date}
                     </td>
@@ -691,7 +691,7 @@ export function FeedingView({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+                <tr className="border-b border-[#d5deda] bg-[#f3f7f5] text-xs font-medium text-slate-600">
                   <th className="px-3 py-2.5 whitespace-nowrap">{t.common.date}</th>
                   <th className="px-3 py-2.5 whitespace-nowrap">{t.feeding.feedType}</th>
                   <th className="px-3 py-2.5 text-right whitespace-nowrap">
@@ -705,9 +705,9 @@ export function FeedingView({
                   <th className="px-3 py-2.5 text-right">{t.common.actions}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#e5ece9]">
                 {sortedPurchases.map((p) => (
-                  <tr key={p.id} className="hover:bg-slate-50">
+                  <tr key={p.id} className="hover:bg-[#f2f6f4]">
                     <td className="px-3 py-2.5 font-mono text-xs tabular-nums whitespace-nowrap">
                       {p.date}
                     </td>

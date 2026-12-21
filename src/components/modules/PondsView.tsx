@@ -172,7 +172,7 @@ export function PondsView({ records, onSavePond, onUpdate, onDelete, onNotify }:
             {records.map((pond) => (
               <div
                 key={pond.id}
-                className="flex flex-col justify-between rounded-lg border border-slate-200 bg-slate-50/50 p-5"
+                className="flex flex-col justify-between rounded-lg border border-[#d5deda] bg-[#f4f8f6] p-5"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -204,7 +204,7 @@ export function PondsView({ records, onSavePond, onUpdate, onDelete, onNotify }:
                     </div>
                   </div>
                   {pond.notes && (
-                    <p className="mt-3 border-t border-slate-200 pt-2.5 text-xs text-slate-600">
+                    <p className="mt-3 border-t border-[#d5deda] pt-2.5 text-xs text-slate-600">
                       {pond.notes}
                     </p>
                   )}

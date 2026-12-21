@@ -78,13 +78,13 @@ export function Sidebar({
   const { t } = useLanguage();
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-[#0f2744] text-slate-100">
+    <div className="flex h-full flex-col bg-[#0e2a26] text-stone-100">
       <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-500/20 text-sky-300">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-400/15 text-teal-300 ring-1 ring-inset ring-teal-300/20">
             <Fish className="h-5 w-5" />
           </div>
-          <span className="truncate text-base font-semibold tracking-tight text-white">
+          <span className="truncate font-display text-[15px] font-bold tracking-tight text-white">
             {t.appName}
           </span>
         </div>
@@ -92,16 +92,16 @@ export function Sidebar({
           type="button"
           onClick={onCloseMobile}
           aria-label={t.common.closeMenu}
-          className="rounded-md p-1 text-slate-300 hover:bg-white/10 hover:text-white lg:hidden"
+          className="rounded-lg p-1.5 text-teal-100/70 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
         >
           <X className="h-5 w-5" />
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Primary navigation">
+      <nav className="flex-1 overflow-y-auto px-3 py-5" aria-label="Primary navigation">
         {NAV_GROUPS.map((group) => (
-          <div key={group.key} className="mb-5 last:mb-0">
-            <p className="mb-1.5 px-3 text-[11px] font-medium text-slate-400">
+          <div key={group.key} className="mb-6 last:mb-0">
+            <p className="mb-2 px-3 text-[11px] font-medium tracking-wide text-teal-200/50">
               {t.nav[group.key]}
             </p>
             <div className="space-y-0.5">
@@ -116,13 +116,17 @@ export function Sidebar({
                       onSelectTab(item.id);
                       onCloseMobile();
                     }}
-                    className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors whitespace-nowrap ${
+                    className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13.5px] transition-colors whitespace-nowrap ${
                       isActive
-                        ? 'bg-sky-600 font-semibold text-white'
-                        : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                        ? 'bg-teal-700 font-semibold text-white'
+                        : 'text-teal-50/75 hover:bg-white/[0.07] hover:text-white'
                     }`}
                   >
-                    <Icon className="h-4 w-4 shrink-0 opacity-90" />
+                    <Icon
+                      className={`h-4 w-4 shrink-0 transition-opacity ${
+                        isActive ? 'text-teal-200 opacity-100' : 'text-teal-200/70 group-hover:text-teal-100'
+                      }`}
+                    />
                     <span className="truncate">{t.nav[item.id]}</span>
                   </button>
                 );
@@ -133,19 +137,21 @@ export function Sidebar({
       </nav>
 
       <div className="border-t border-white/10 p-4">
-        <p className="mb-2.5 text-center text-xs text-slate-300">{t.nav.backupRestore}</p>
-        <div className="space-y-2">
+        <p className="mb-2.5 px-1 text-[11px] font-medium text-teal-200/55">
+          {t.nav.backupRestore}
+        </p>
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={onExportJSON}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
+            className="flex items-center justify-center gap-1.5 rounded-lg bg-teal-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-teal-500 whitespace-nowrap"
           >
-            <Download className="h-3.5 w-3.5" />
-            {t.nav.exportData}
+            <Download className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{t.nav.exportData}</span>
           </button>
-          <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-amber-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-amber-700">
-            <Upload className="h-3.5 w-3.5" />
-            {t.nav.importData}
+          <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-2 text-xs font-medium text-teal-50 transition-colors hover:bg-white/10 whitespace-nowrap">
+            <Upload className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{t.nav.importData}</span>
             <input
               type="file"
               accept=".json"
@@ -164,14 +170,14 @@ export function Sidebar({
 
   return (
     <>
-      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 shrink-0 lg:block">
+      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 shrink-0 border-r border-[#0a201d] lg:block">
         {sidebarContent}
       </aside>
 
       {mobileOpen && (
         <div className="no-print fixed inset-0 z-40 lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-900/50"
+            className="fixed inset-0 bg-[#071917]/60 backdrop-blur-xs"
             onClick={onCloseMobile}
             aria-hidden="true"
           />

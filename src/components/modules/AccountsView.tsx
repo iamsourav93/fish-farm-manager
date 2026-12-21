@@ -145,12 +145,12 @@ export function AccountsView({ data, onAdd, onUpdate, onDelete, onNotify }: Acco
             <h4 className="mb-3 text-sm font-semibold text-emerald-700">{t.accounts.cashInSources}</h4>
             <table className="w-full border-collapse text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+                <tr className="border-b border-[#d5deda] bg-[#f3f7f5] text-xs font-medium text-slate-600">
                   <th className="px-3 py-2 text-left">{t.accounts.colSource}</th>
                   <th className="px-3 py-2 text-right">{t.common.amountBdt}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#e5ece9]">
                 <tr>
                   <td className="px-3 py-2 text-slate-700">
                     <div>{t.accounts.salesRevenue}</div>
@@ -190,12 +190,12 @@ export function AccountsView({ data, onAdd, onUpdate, onDelete, onNotify }: Acco
             <h4 className="mb-3 text-sm font-semibold text-red-700">{t.accounts.cashOutSources}</h4>
             <table className="w-full border-collapse text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+                <tr className="border-b border-[#d5deda] bg-[#f3f7f5] text-xs font-medium text-slate-600">
                   <th className="px-3 py-2 text-left">{t.accounts.colSource}</th>
                   <th className="px-3 py-2 text-right">{t.common.amountBdt}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#e5ece9]">
                 <tr>
                   <td className="px-3 py-2 text-slate-700">
                     <div>{t.accounts.leasePayments}</div>
@@ -318,7 +318,7 @@ export function AccountsView({ data, onAdd, onUpdate, onDelete, onNotify }: Acco
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+              <tr className="border-b border-[#d5deda] bg-[#f3f7f5] text-xs font-medium text-slate-600">
                 <th className="px-3 py-2.5 whitespace-nowrap">{t.common.date}</th>
                 <th className="px-3 py-2.5">{t.accounts.colType}</th>
                 <th className="px-3 py-2.5">{t.accounts.category}</th>
@@ -330,7 +330,7 @@ export function AccountsView({ data, onAdd, onUpdate, onDelete, onNotify }: Acco
                 <th className="px-3 py-2.5 text-right">{t.common.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#e5ece9]">
               {rowsWithBalance.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="py-10 text-center text-sm text-slate-500">
@@ -339,7 +339,7 @@ export function AccountsView({ data, onAdd, onUpdate, onDelete, onNotify }: Acco
                 </tr>
               ) : (
                 rowsWithBalance.map(({ tx, balance }) => (
-                  <tr key={tx.id} className="hover:bg-slate-50">
+                  <tr key={tx.id} className="hover:bg-[#f2f6f4]">
                     <td className="px-3 py-2.5 font-mono text-xs tabular-nums whitespace-nowrap">{tx.date}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap"><StatusText status={tx.type} /></td>
                     <td className="px-3 py-2.5 font-medium text-slate-900">{tx.category}</td>

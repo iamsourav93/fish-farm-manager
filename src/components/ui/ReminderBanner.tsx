@@ -34,22 +34,22 @@ export function ReminderBanner({ data, onNavigateTab }: ReminderBannerProps) {
   const hasWarning = reminders.some((r) => r.severity === 'warning');
 
   const containerStyle = hasDanger
-    ? 'border-red-200 bg-red-50/70'
+    ? 'border-red-200 bg-red-50/80'
     : hasWarning
-      ? 'border-amber-200 bg-amber-50/70'
-      : 'border-sky-200 bg-sky-50/70';
+      ? 'border-amber-200 bg-amber-50/80'
+      : 'border-teal-200 bg-teal-50/80';
 
   const headerIconColor = hasDanger
     ? 'text-red-700'
     : hasWarning
       ? 'text-amber-700'
-      : 'text-sky-700';
+      : 'text-teal-700';
 
   const titleColor = hasDanger
     ? 'text-red-900'
     : hasWarning
       ? 'text-amber-900'
-      : 'text-sky-900';
+      : 'text-teal-900';
 
   const visibleReminders = expanded ? reminders : reminders.slice(0, 3);
 
@@ -81,7 +81,7 @@ export function ReminderBanner({ data, onNavigateTab }: ReminderBannerProps) {
         ? 'text-red-600'
         : r.severity === 'warning'
           ? 'text-amber-600'
-          : 'text-sky-600';
+          : 'text-teal-700';
     if (r.targetTab === 'lease') return <CalendarClock className={`h-4 w-4 shrink-0 ${iconColor}`} />;
     if (r.targetTab === 'water') return <Droplets className={`h-4 w-4 shrink-0 ${iconColor}`} />;
     if (r.targetTab === 'feeding') return <Utensils className={`h-4 w-4 shrink-0 ${iconColor}`} />;
@@ -99,7 +99,7 @@ export function ReminderBanner({ data, onNavigateTab }: ReminderBannerProps) {
     <div
       role="region"
       aria-label={t.reminders.bannerTitle(reminders.length)}
-      className={`no-print rounded-lg border ${containerStyle} px-4 py-3.5 sm:px-5`}
+      className={`no-print rounded-xl border ${containerStyle} px-4 py-3.5 sm:px-5`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">

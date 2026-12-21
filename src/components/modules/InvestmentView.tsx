@@ -366,7 +366,7 @@ export function InvestmentView({
   return (
     <div className="space-y-6">
       <SectionPanel title={t.investment.addTitle}>
-        <div className="mb-5 rounded-lg border border-slate-200 bg-slate-50 p-4">
+        <div className="mb-5 rounded-lg border border-[#d5deda] bg-[#f3f7f5] p-4">
           <p className="mb-2.5 text-xs font-semibold text-slate-800">{t.investment.addInvestorTitle}</p>
           <div className="flex flex-wrap items-center gap-3">
             <input
@@ -395,7 +395,7 @@ export function InvestmentView({
             <input type="date" required className={fieldInputClass} value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
 
-          <div className="border-t border-slate-200 pt-4">
+          <div className="border-t border-[#d5deda] pt-4">
             <p className="mb-3 text-xs font-semibold text-slate-800">{t.investment.investorsAmounts}</p>
             {data.investors.length === 0 ? (
               <p className="text-sm text-slate-500">{t.investment.noInvestors}</p>
@@ -487,7 +487,7 @@ export function InvestmentView({
         }
       >
         <div className="space-y-6">
-          <div className="flex flex-wrap items-end gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
+          <div className="flex flex-wrap items-end gap-3 rounded-lg border border-[#d5deda] bg-[#f3f7f5] p-4">
             <div className="w-full max-w-xs">
               <label htmlFor="distributable-profit" className={`block ${fieldLabelClass}`}>
                 {t.investment.distributableProfitLabel}
@@ -544,7 +544,7 @@ export function InvestmentView({
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+                  <tr className="border-b border-[#d5deda] bg-[#f3f7f5] text-xs font-medium text-slate-600">
                     <th className="px-3 py-2.5 whitespace-nowrap">{t.investment.colInvestor}</th>
                     <th className="px-3 py-2.5 text-right whitespace-nowrap">
                       {t.investment.colInvested}
@@ -566,9 +566,9 @@ export function InvestmentView({
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#e5ece9]">
                   {profitDistribution.shares.map((share) => (
-                    <tr key={share.investorId} className="hover:bg-slate-50">
+                    <tr key={share.investorId} className="hover:bg-[#f2f6f4]">
                       <td className="px-3 py-2.5 font-medium text-slate-900 whitespace-nowrap">
                         {share.investorName}
                       </td>
@@ -593,7 +593,7 @@ export function InvestmentView({
                           share.remaining < 0
                             ? 'text-red-700'
                             : share.remaining > 0
-                              ? 'text-sky-700'
+                              ? 'text-teal-700'
                               : 'text-slate-600'
                         }`}
                       >
@@ -603,7 +603,7 @@ export function InvestmentView({
                         <button
                           type="button"
                           onClick={() => handleQuickPay(share.investorId, share.remaining)}
-                          className="inline-flex items-center gap-1 rounded-md border border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-medium text-sky-700 transition-colors hover:bg-sky-100 whitespace-nowrap"
+                          className="inline-flex items-center gap-1 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-800 transition-colors hover:bg-teal-100 whitespace-nowrap"
                         >
                           <Banknote className="h-3.5 w-3.5" />
                           {t.investment.payBtn}
@@ -613,7 +613,7 @@ export function InvestmentView({
                   ))}
                 </tbody>
                 <tfoot>
-                  <tr className="border-t-2 border-slate-200 bg-slate-50 font-semibold">
+                  <tr className="border-t-2 border-[#d5deda] bg-[#f3f7f5] font-semibold">
                     <td className="px-3 py-2.5 text-xs text-slate-900">{t.common.total}</td>
                     <td className="px-3 py-2.5 text-right font-mono text-xs tabular-nums whitespace-nowrap">
                       {formatBDT(profitDistribution.grandInvested)}
@@ -649,7 +649,7 @@ export function InvestmentView({
             <form
               ref={payoutFormRef}
               onSubmit={handlePayoutSubmit}
-              className="no-print rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-4"
+              className="no-print rounded-lg border border-[#d5deda] bg-[#f4f8f6] p-4 space-y-4"
             >
               <h4 className="text-sm font-semibold text-slate-900">
                 {t.investment.recordPayoutTitle}
@@ -787,7 +787,7 @@ export function InvestmentView({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+                <tr className="border-b border-[#d5deda] bg-[#f3f7f5] text-xs font-medium text-slate-600">
                   <th className="px-3 py-2.5 whitespace-nowrap">{t.common.slNo}</th>
                   <th className="px-3 py-2.5 whitespace-nowrap">{t.common.date}</th>
                   <th className="px-3 py-2.5 whitespace-nowrap">{t.investment.colInvestor}</th>
@@ -800,9 +800,9 @@ export function InvestmentView({
                   <th className="no-print px-3 py-2.5 text-right">{t.common.actions}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#e5ece9]">
                 {sortedPayouts.map((p, idx) => (
-                  <tr key={p.id} className="hover:bg-slate-50">
+                  <tr key={p.id} className="hover:bg-[#f2f6f4]">
                     <td className="px-3 py-2.5 font-mono text-xs tabular-nums">{idx + 1}</td>
                     <td className="px-3 py-2.5 font-mono text-xs tabular-nums whitespace-nowrap">
                       {p.date}
@@ -842,7 +842,7 @@ export function InvestmentView({
                 ))}
               </tbody>
               <tfoot>
-                <tr className="border-t-2 border-slate-200 bg-slate-50 font-semibold">
+                <tr className="border-t-2 border-[#d5deda] bg-[#f3f7f5] font-semibold">
                   <td colSpan={5} className="px-3 py-2.5 text-xs text-slate-900">
                     {t.common.total}
                   </td>
@@ -875,7 +875,7 @@ export function InvestmentView({
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+              <tr className="border-b border-[#d5deda] bg-[#f3f7f5] text-xs font-medium text-slate-600">
                 <th className="px-3 py-2.5 whitespace-nowrap">{t.common.slNo}</th>
                 <th className="px-3 py-2.5 whitespace-nowrap">{t.common.date}</th>
                 {data.investors.flatMap((inv) => [
@@ -889,7 +889,7 @@ export function InvestmentView({
                 <th className="px-3 py-2.5 text-right">{t.common.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#e5ece9]">
               {data.investors.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-10 text-center text-sm text-slate-500">
@@ -904,7 +904,7 @@ export function InvestmentView({
                 </tr>
               ) : (
                 statementRows.map((row) => (
-                  <tr key={row.entry.id} className="hover:bg-slate-50">
+                  <tr key={row.entry.id} className="hover:bg-[#f2f6f4]">
                     <td className="px-3 py-2.5 font-mono text-xs tabular-nums">{row.slNo}</td>
                     <td className="px-3 py-2.5 font-mono text-xs tabular-nums whitespace-nowrap">{row.entry.date}</td>
                     {row.investorColumns.flatMap((col) => [
@@ -921,7 +921,7 @@ export function InvestmentView({
                     <td className="px-3 py-2.5 text-right font-mono text-xs font-semibold tabular-nums whitespace-nowrap">
                       {formatBDT(row.entry.totalAmount)}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono text-xs font-semibold text-sky-700 tabular-nums whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-right font-mono text-xs font-semibold text-teal-700 tabular-nums whitespace-nowrap">
                       {formatBDT(row.cumulativeTotal)}
                     </td>
                     <td className="px-3 py-2.5 text-slate-500">{row.entry.remarks || '-'}</td>
